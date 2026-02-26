@@ -13,7 +13,6 @@ public struct EditorScreen: View {
     @State private var viewModel = EditorViewModel()
     @State private var showingExportSheet = false
     @State private var showingExportDefaultsSheet = false
-    @State private var isSharing = false
     @State private var dropTargeted = false
     @State private var controlMode: EditorControlMode = .settings
     @State private var selectedStyleSection: EditorStyleSection = EditorControlState.defaultStyleSection
@@ -21,6 +20,7 @@ public struct EditorScreen: View {
     #if os(iOS)
     @State private var showGalleryStart = true
     @State private var showingGallerySheet = false
+    @State private var showingShareActionMenu = false
     @State private var editorAlert: EditorAlert?
     #endif
 
@@ -80,8 +80,12 @@ public struct EditorScreen: View {
             )
         }
         .frame(minWidth: 900, minHeight: 650)
+        .background(Theme.Colors.background.ignoresSafeArea())
+        .tint(.accentColor)
         .sheet(isPresented: $showingExportSheet) {
             ExportSheet(viewModel: viewModel)
+                .preferredColorScheme(.dark)
+                .tint(.accentColor)
         }
         .onAppear {
             setupKeyboardShortcuts()
@@ -142,42 +146,85 @@ public struct EditorScreen: View {
         }
         .padding(.horizontal, Theme.Dimensions.padding)
         .padding(.vertical, Theme.Dimensions.smallPadding)
-        .background(Theme.Colors.secondaryBackground)
+        .background {
+            RoundedRectangle(cornerRadius: Theme.Dimensions.panelCornerRadius, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: Theme.Dimensions.panelCornerRadius, style: .continuous)
+                        .stroke(.white.opacity(0.22), lineWidth: 1)
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: Theme.Dimensions.panelCornerRadius, style: .continuous)
+                        .stroke(Theme.Colors.border.opacity(0.35), lineWidth: 1)
+                }
+        }
+        .padding(.horizontal, Theme.Dimensions.smallPadding)
+        .padding(.top, Theme.Dimensions.tinySpacing)
     }
 
     private var macOSUndoRedoGroup: some View {
         HStack(spacing: Theme.Dimensions.smallSpacing) {
-            Button {
+            macOSGlassToolbarButton(systemName: "arrow.uturn.backward", helpText: "Undo") {
                 viewModel.undo()
-            } label: {
-                Image(systemName: "arrow.uturn.backward")
             }
             .disabled(!viewModel.canUndo)
             .keyboardShortcut("z", modifiers: .command)
-            .help("Undo")
 
-            Button {
+            macOSGlassToolbarButton(systemName: "arrow.uturn.forward", helpText: "Redo") {
                 viewModel.redo()
-            } label: {
-                Image(systemName: "arrow.uturn.forward")
             }
             .disabled(!viewModel.canRedo)
             .keyboardShortcut("z", modifiers: [.command, .shift])
-            .help("Redo")
+        }
+        .padding(.horizontal, Theme.Dimensions.tinySpacing)
+        .padding(.vertical, Theme.Dimensions.tinySpacing)
+        .background {
+            RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius, style: .continuous)
+                .fill(.regularMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius, style: .continuous)
+                        .stroke(.white.opacity(0.18), lineWidth: 1)
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius, style: .continuous)
+                        .stroke(Theme.Colors.border.opacity(0.25), lineWidth: 1)
+                }
         }
     }
 
     private var macOSExportGroup: some View {
-        HStack(spacing: Theme.Dimensions.smallSpacing) {
-            Button {
-                showingExportSheet = true
-            } label: {
-                Label("Export", systemImage: "square.and.arrow.up")
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .disabled(viewModel.document == nil)
-            .keyboardShortcut("e", modifiers: .command)
+        macOSGlassToolbarButton(systemName: "square.and.arrow.up", helpText: "Export") {
+            showingExportSheet = true
         }
+        .disabled(viewModel.document == nil)
+        .keyboardShortcut("e", modifiers: .command)
+    }
+
+    private func macOSGlassToolbarButton(
+        systemName: String,
+        helpText: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 14, weight: .semibold))
+                .frame(width: 30, height: 30)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Theme.Colors.text)
+        .background {
+            RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius, style: .continuous)
+                .fill(.regularMaterial)
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius, style: .continuous)
+                .stroke(.white.opacity(0.2), lineWidth: 1)
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius, style: .continuous)
+                .stroke(Theme.Colors.border.opacity(0.25), lineWidth: 1)
+        }
+        .help(helpText)
     }
 
     private func setupKeyboardShortcuts() {
@@ -275,7 +322,7 @@ public struct EditorScreen: View {
                         },
                         secondaryButton: .cancel(Text("Cancel"))
                     )
-                case .importFailed, .shareFailed:
+                case .importFailed:
                     return Alert(
                         title: Text(alert.title),
                         message: Text(alert.message),
@@ -335,76 +382,69 @@ public struct EditorScreen: View {
     }
 
     private var iOSEditorLayout: some View {
-        ZStack(alignment: .bottom) {
-            ScreenshotCanvas(viewModel: viewModel)
-                .onDrop(of: [.image], isTargeted: $dropTargeted) { providers in
-                    handleDrop(providers: providers)
-                }
-
-            EditorControlDeck(
-                viewModel: viewModel,
-                mode: $controlMode,
-                selectedStyleSection: $selectedStyleSection
-            )
-            .padding(.horizontal, Theme.Dimensions.smallSpacing)
-            .padding(.bottom, Theme.Dimensions.smallSpacing)
-        }
-        .navigationTitle("PrettyShot")
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                HStack {
-                    Button {
-                        viewModel.undo()
-                    } label: {
-                        Image(systemName: "arrow.uturn.backward")
-                    }
-                    .disabled(!viewModel.canUndo)
-                    .keyboardShortcut("z", modifiers: .command)
-
-                    Button {
-                        viewModel.redo()
-                    } label: {
-                        Image(systemName: "arrow.uturn.forward")
-                    }
-                    .disabled(!viewModel.canRedo)
-                    .keyboardShortcut("z", modifiers: [.command, .shift])
-                }
+        ScreenshotCanvas(viewModel: viewModel)
+            .onDrop(of: [.image], isTargeted: $dropTargeted) { providers in
+                handleDrop(providers: providers)
             }
-
-            ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: Theme.Dimensions.smallSpacing) {
-                    Button {
-                        showingGallerySheet = true
-                    } label: {
-                        Image(systemName: "photo.on.rectangle.angled")
-                    }
-
-                    Button {
-                        showingExportDefaultsSheet = true
-                    } label: {
-                        Image(systemName: "gearshape")
-                    }
-
-                    Button {
-                        Task { @MainActor in
-                            await shareDocument()
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                editorControlDeckInset
+            }
+            .navigationTitle("PrettyShot")
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    HStack {
+                        Button {
+                            viewModel.undo()
+                        } label: {
+                            Image(systemName: "arrow.uturn.backward")
                         }
-                    } label: {
-                        Image(systemName: "square.and.arrow.up.on.square")
-                    }
-                    .disabled(viewModel.document == nil || isSharing)
-                    .keyboardShortcut("s", modifiers: [.command, .shift])
+                        .disabled(!viewModel.canUndo)
+                        .keyboardShortcut("z", modifiers: .command)
 
+                        Button {
+                            viewModel.redo()
+                        } label: {
+                            Image(systemName: "arrow.uturn.forward")
+                        }
+                        .disabled(!viewModel.canRedo)
+                        .keyboardShortcut("z", modifiers: [.command, .shift])
+                    }
+                }
+
+                ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        showingExportSheet = true
+                        showingShareActionMenu = true
                     } label: {
                         Image(systemName: "square.and.arrow.up")
                     }
-                    .disabled(viewModel.document == nil)
-                    .keyboardShortcut("e", modifiers: .command)
                 }
             }
-        }
+            .confirmationDialog("Share", isPresented: $showingShareActionMenu, titleVisibility: .visible) {
+                Button("Share / Export") {
+                    showingExportSheet = true
+                }
+                .disabled(viewModel.document == nil)
+
+                Button("Open Gallery") {
+                    showingGallerySheet = true
+                }
+
+                Button("Export Defaults") {
+                    showingExportDefaultsSheet = true
+                }
+
+                Button("Cancel", role: .cancel) {}
+            }
+    }
+
+    private var editorControlDeckInset: some View {
+        EditorControlDeck(
+            viewModel: viewModel,
+            mode: $controlMode,
+            selectedStyleSection: $selectedStyleSection
+        )
+        .padding(.horizontal, Theme.Dimensions.smallSpacing)
+        .padding(.bottom, Theme.Dimensions.smallSpacing)
     }
 
     @MainActor
@@ -413,85 +453,12 @@ public struct EditorScreen: View {
         UIApplication.shared.open(settingsURL)
     }
 
-    @MainActor
-    private func shareDocument() async {
-        guard viewModel.document != nil else { return }
-
-        isSharing = true
-        defer { isSharing = false }
-
-        do {
-            let exportOptions = ExportPreferences().loadDefaultExportOptions()
-            let url = try await viewModel.createShareFile(options: exportOptions)
-            try presentShareSheet(with: url)
-        } catch {
-            editorAlert = .shareFailed(error.localizedDescription)
-        }
-    }
-
-    @MainActor
-    private func presentShareSheet(with url: URL) throws {
-        guard let presenter = activePresenterViewController() else {
-            throw SharePresentationError.presenterUnavailable
-        }
-
-        let activityVC = UIActivityViewController(
-            activityItems: [url],
-            applicationActivities: nil
-        )
-
-        if let popover = activityVC.popoverPresentationController {
-            popover.sourceView = presenter.view
-            popover.sourceRect = CGRect(
-                x: presenter.view.bounds.midX,
-                y: presenter.view.bounds.midY,
-                width: 0,
-                height: 0
-            )
-            popover.permittedArrowDirections = []
-        }
-
-        presenter.present(activityVC, animated: true)
-    }
-
-    @MainActor
-    private func activePresenterViewController() -> UIViewController? {
-        guard
-            let windowScene = UIApplication.shared.connectedScenes
-                .compactMap({ $0 as? UIWindowScene })
-                .first(where: { $0.activationState == .foregroundActive }),
-            let rootViewController = windowScene.windows.first(where: { $0.isKeyWindow })?.rootViewController
-        else {
-            return nil
-        }
-
-        var presenter = rootViewController
-        while let presentedViewController = presenter.presentedViewController {
-            presenter = presentedViewController
-        }
-        return presenter
-    }
-
-    private enum SharePresentationError: LocalizedError {
-        case presenterUnavailable
-
-        var errorDescription: String? {
-            switch self {
-            case .presenterUnavailable:
-                return "Unable to present the iOS share sheet."
-            }
-        }
-    }
-
     private enum EditorAlert: Identifiable {
-        case shareFailed(String)
         case importFailed(String)
         case photoPermissionDenied
 
         var id: String {
             switch self {
-            case .shareFailed(let message):
-                return "share:\(message)"
             case .importFailed(let message):
                 return "import:\(message)"
             case .photoPermissionDenied:
@@ -501,8 +468,6 @@ public struct EditorScreen: View {
 
         var title: String {
             switch self {
-            case .shareFailed:
-                return "Share Failed"
             case .importFailed:
                 return "Import Failed"
             case .photoPermissionDenied:
@@ -512,8 +477,6 @@ public struct EditorScreen: View {
 
         var message: String {
             switch self {
-            case .shareFailed(let message):
-                return message
             case .importFailed(let message):
                 return message
             case .photoPermissionDenied:

@@ -48,6 +48,11 @@ public struct ExportSheet: View {
             #endif
         }
         .frame(minWidth: 400, minHeight: 500)
+        #if os(macOS)
+        .background(Theme.Colors.background)
+        .preferredColorScheme(.dark)
+        .tint(.accentColor)
+        #endif
         .alert("Export Failed", isPresented: .init(
             get: { exportError != nil },
             set: { if !$0 { exportError = nil } }
@@ -101,6 +106,9 @@ public struct ExportSheet: View {
                     }
                 }
             }
+            #if os(macOS)
+            .listRowBackground(Theme.Colors.secondaryBackground)
+            #endif
 
             // Size
             Section("Size") {
@@ -120,6 +128,9 @@ public struct ExportSheet: View {
                     }
                 }
             }
+            #if os(macOS)
+            .listRowBackground(Theme.Colors.secondaryBackground)
+            #endif
 
             // Presets
             Section("Quick Presets") {
@@ -183,8 +194,16 @@ public struct ExportSheet: View {
                 }
                 .buttonStyle(.plain)
             }
+            #if os(macOS)
+            .listRowBackground(Theme.Colors.secondaryBackground)
+            #endif
         }
         .formStyle(.grouped)
+        #if os(macOS)
+        .scrollContentBackground(.hidden)
+        .background(Theme.Colors.background)
+        .tint(.accentColor)
+        #endif
     }
 
     // MARK: - Actions Section
@@ -236,6 +255,14 @@ public struct ExportSheet: View {
             .disabled(isExporting)
         }
         .padding(Theme.Dimensions.padding)
+        #if os(macOS)
+        .background(Theme.Colors.secondaryBackground)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(Theme.Colors.border)
+                .frame(height: 1)
+        }
+        #endif
     }
 
     // MARK: - Helper Methods

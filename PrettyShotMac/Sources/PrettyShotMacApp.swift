@@ -114,6 +114,7 @@ struct PrettyShotMacApp: App {
         WindowGroup(id: AppConstants.editorWindowID) {
             EditorWindowRootView()
                 .preferredColorScheme(.dark)
+                .tint(.accentColor)
         }
         .windowStyle(.hiddenTitleBar)
         .windowToolbarStyle(.unified(showsTitle: false))
@@ -142,6 +143,8 @@ struct PrettyShotMacApp: App {
 
         Settings {
             SettingsView()
+                .preferredColorScheme(.dark)
+                .tint(.accentColor)
         }
     }
 
@@ -284,6 +287,8 @@ struct SettingsView: View {
             }
         }
         .frame(width: 450, height: 280)
+        .background(Theme.Colors.background.ignoresSafeArea())
+        .tint(.accentColor)
     }
 }
 
@@ -303,10 +308,14 @@ struct GeneralSettingsView: View {
 
                 Text("Default is ⌘⇧2. Triggering it opens interactive capture and loads the result into PrettyShot.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.Colors.secondaryText)
             }
         }
-        .padding()
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .background(Theme.Colors.background)
+        .tint(.accentColor)
+        .padding(Theme.Dimensions.smallPadding)
     }
 }
 
@@ -325,10 +334,15 @@ struct ExportSettingsView: View {
             if defaultExportFormat != "png" {
                 VStack(alignment: .leading) {
                     Text("Default Quality: \(Int(defaultExportQuality * 100))%")
+                        .foregroundStyle(Theme.Colors.secondaryText)
                     Slider(value: $defaultExportQuality, in: 0.1...1.0)
                 }
             }
         }
-        .padding()
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .background(Theme.Colors.background)
+        .tint(.accentColor)
+        .padding(Theme.Dimensions.smallPadding)
     }
 }
