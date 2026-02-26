@@ -1,0 +1,244 @@
+import SwiftUI
+import PrettyShotCore
+
+struct StyleDetailBar: View {
+    @Bindable var viewModel: EditorViewModel
+    let selectedSection: EditorStyleSection
+
+    private let compactBackgrounds: [CanvasBackground] = [
+        .solidColor(.white),
+        .solidColor(.black),
+        .solidColor(.blue),
+        .solidColor(.green),
+        .gradient(.oceanBlue),
+        .gradient(.forest),
+        .gradient(.sunset),
+        .transparent
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Dimensions.tinySpacing + 2) {
+            Text(selectedSection.title)
+                .font(.caption2)
+                .foregroundStyle(Theme.Colors.secondaryText)
+
+            if viewModel.document == nil {
+                Text("Import an image to edit styling.")
+                    .font(.caption)
+                    .foregroundStyle(Theme.Colors.secondaryText)
+            } else {
+                detailContent
+            }
+        }
+        .padding(.horizontal, Theme.Dimensions.smallPadding)
+        .padding(.vertical, Theme.Dimensions.smallSpacing)
+        .frame(maxWidth: .infinity, minHeight: 76, maxHeight: 98, alignment: .leading)
+        .background(Theme.Colors.secondaryBackground)
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Dimensions.panelCornerRadius))
+        .overlay(
+            RoundedRectangle(cornerRadius: Theme.Dimensions.panelCornerRadius)
+                .stroke(Theme.Colors.border, lineWidth: 1)
+        )
+    }
+
+    @ViewBuilder
+    private var detailContent: some View {
+        switch selectedSection {
+        case .background:
+            compactBackgroundStrip
+        case .corners:
+            cornerSlider
+        case .border:
+            borderSlider
+        case .shadow:
+            shadowRow
+        case .padding:
+            paddingRow
+        case .frame:
+            frameRow
+        }
+    }
+
+    private var compactBackgroundStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Theme.Dimensions.smallSpacing) {
+                ForEach(compactBackgrounds, id: \.self) { background in
+                    Button {
+                        viewModel.updateBackground(background)
+                    } label: {
+                        compactBackgroundTile(background)
+                            .frame(width: 34, height: 34)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(
+                                        currentBackground == background ? Theme.Colors.accent : Theme.Colors.border,
+                                        lineWidth: currentBackground == background ? 2 : 1
+                                    )
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func compactBackgroundTile(_ background: CanvasBackground) -> some View {
+        switch background {
+        case .solidColor(let color):
+            Rectangle().fill(color.swiftUIColor)
+        case .gradient(let gradient):
+            LinearGradient(
+                colors: gradient.colors.map { $0.swiftUIColor },
+                startPoint: UnitPoint(x: gradient.startPoint.x, y: gradient.startPoint.y),
+                endPoint: UnitPoint(x: gradient.endPoint.x, y: gradient.endPoint.y)
+            )
+        case .wallpaper(let type):
+            LinearGradient(
+                colors: type.legacyFallbackGradient.colors.map { $0.swiftUIColor },
+                startPoint: UnitPoint(x: type.legacyFallbackGradient.startPoint.x, y: type.legacyFallbackGradient.startPoint.y),
+                endPoint: UnitPoint(x: type.legacyFallbackGradient.endPoint.x, y: type.legacyFallbackGradient.endPoint.y)
+            )
+        case .transparent:
+            TransparencyPattern()
+        }
+    }
+
+    private var cornerSlider: some View {
+        HStack(spacing: Theme.Dimensions.smallSpacing) {
+            Image(systemName: "squareshape.squareshape.dotted")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.Colors.secondaryText)
+
+            Slider(
+                value: Binding(
+                    get: { viewModel.document?.styling.cornerRadius ?? 0 },
+                    set: { viewModel.updateCornerRadius($0) }
+                ),
+                in: 0...50
+            )
+
+            Text("\(Int(viewModel.document?.styling.cornerRadius ?? 0))")
+                .font(.caption2)
+                .foregroundStyle(Theme.Colors.secondaryText)
+                .frame(width: 28, alignment: .trailing)
+        }
+    }
+
+    private var borderSlider: some View {
+        HStack(spacing: Theme.Dimensions.smallSpacing) {
+            Image(systemName: "line.3.horizontal")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.Colors.secondaryText)
+
+            Slider(
+                value: Binding(
+                    get: { viewModel.annotationProperties.strokeWidth },
+                    set: { viewModel.updateStrokeWidth($0) }
+                ),
+                in: AnnotationProperties.strokeWidthRange
+            )
+
+            Text("\(Int(viewModel.annotationProperties.strokeWidth))")
+                .font(.caption2)
+                .foregroundStyle(Theme.Colors.secondaryText)
+                .frame(width: 28, alignment: .trailing)
+        }
+    }
+
+    private var shadowRow: some View {
+        let shadowPresets: [(String, CanvasShadow)] = [
+            ("None", .none),
+            ("Light", .light),
+            ("Med", .medium),
+            ("Heavy", .heavy)
+        ]
+
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Theme.Dimensions.smallSpacing) {
+                ForEach(shadowPresets, id: \.0) { label, value in
+                    compactChip(label: label, isSelected: viewModel.document?.styling.shadow == value) {
+                        viewModel.updateShadow(value)
+                    }
+                }
+            }
+        }
+    }
+
+    private var paddingRow: some View {
+        let presets: [(String, EdgePadding)] = [
+            ("None", .none),
+            ("Small", .small),
+            ("Default", .default),
+            ("Large", .large)
+        ]
+
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Theme.Dimensions.smallSpacing) {
+                ForEach(presets, id: \.0) { label, value in
+                    compactChip(label: label, isSelected: viewModel.document?.styling.padding == value) {
+                        viewModel.updatePadding(value)
+                    }
+                }
+            }
+        }
+    }
+
+    private var frameRow: some View {
+        HStack(spacing: Theme.Dimensions.smallSpacing) {
+            compactChip(
+                label: "No Frame",
+                isSelected: viewModel.document?.styling.deviceFrame == nil
+            ) {
+                viewModel.updateDeviceFrame(nil)
+            }
+
+            Menu {
+                ForEach(DeviceFrameType.allCases, id: \.self) { frameType in
+                    Button(frameType.displayName) {
+                        viewModel.updateDeviceFrame(DeviceFrame(type: frameType))
+                    }
+                }
+            } label: {
+                HStack(spacing: Theme.Dimensions.tinySpacing) {
+                    Image(systemName: "iphone")
+                    Text(viewModel.document?.styling.deviceFrame?.type.displayName ?? "Choose Frame")
+                        .lineLimit(1)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 10, weight: .semibold))
+                }
+                .font(.caption)
+                .foregroundStyle(Theme.Colors.text)
+                .padding(.horizontal, Theme.Dimensions.smallSpacing + 2)
+                .padding(.vertical, Theme.Dimensions.tinySpacing + 3)
+                .background(Theme.Colors.tertiaryBackground)
+                .clipShape(RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius))
+            }
+            .menuStyle(.button)
+        }
+    }
+
+    private var currentBackground: CanvasBackground {
+        viewModel.document?.styling.background ?? .solidColor(.white)
+    }
+
+    private func compactChip(label: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(label)
+                .font(.caption2)
+                .fontWeight(.semibold)
+                .padding(.horizontal, Theme.Dimensions.smallSpacing + 2)
+                .padding(.vertical, Theme.Dimensions.tinySpacing + 2)
+                .background(isSelected ? Theme.Colors.accent.opacity(0.2) : Theme.Colors.tertiaryBackground)
+                .foregroundStyle(isSelected ? Theme.Colors.accent : Theme.Colors.text)
+                .clipShape(RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+#Preview {
+    StyleDetailBar(viewModel: EditorViewModel(), selectedSection: .background)
+        .padding()
+}

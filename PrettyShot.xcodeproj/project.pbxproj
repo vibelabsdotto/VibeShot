@@ -1,0 +1,694 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0B543242A67AA2DBA3E9C622 /* PrettyShotCore in Frameworks */ = {isa = PBXBuildFile; productRef = F6714351DA3F0CAAD2BBB184 /* PrettyShotCore */; };
+		268F578157ECF7CDEAA19FDF /* PrettyShotShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 350D6C37FDFDF7CDDF3D1B2D /* PrettyShotShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		2FE429A06A6BD8F0DDDF1027 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7AA7D4F790D427662E85B0F /* ShareViewController.swift */; };
+		42B3981B069BE9460AB9F224 /* PrettyShotUI in Frameworks */ = {isa = PBXBuildFile; productRef = DC1D26CB27711463EE60E185 /* PrettyShotUI */; };
+		4C09ED71FBD7A802DC5D52F0 /* PrettyShotApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFD07ACA2EFF5BBFE4EC6733 /* PrettyShotApp.swift */; };
+		5D232E6B8D048D94F5902BAB /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 573FE6258E86160201426A37 /* KeyboardShortcuts */; };
+		7F564FC2591071869A554F81 /* PrettyShotCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0DAD439823E6DF0E946F9C4F /* PrettyShotCore */; };
+		91CD2F1F6053D5B17BB50E8C /* PrettyShotUI in Frameworks */ = {isa = PBXBuildFile; productRef = 7C0053E85EE1F10ADECF2FB4 /* PrettyShotUI */; };
+		B7005EE038943E5E1ECBC03A /* PrettyShotCore in Frameworks */ = {isa = PBXBuildFile; productRef = AC2A0260F824B8B356CB2A92 /* PrettyShotCore */; };
+		BE22D74F5AFD85B50EB65CC5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7CBE7AC8EA4B19A9F004C761 /* Assets.xcassets */; };
+		CFD061BF461A624ED3A3DDFF /* ScreenshotCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26287F484729650CC6E42B48 /* ScreenshotCaptureService.swift */; };
+		E242CC6511DB6209DCFF7285 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5A9ED5D8044BA6FD3B00BA76 /* Assets.xcassets */; };
+		E5A15790372F627E482FC015 /* PrettyShotMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA9AC812B2B6E8C6A91AE82E /* PrettyShotMacApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4377631F639617560C511E9C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3FC7D042BD8FEB6639F96C80 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5FE56ADAA3DEF3F935F2BFC7;
+			remoteInfo = PrettyShotShareExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		0362E8E8D95086D264301660 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				268F578157ECF7CDEAA19FDF /* PrettyShotShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		26287F484729650CC6E42B48 /* ScreenshotCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotCaptureService.swift; sourceTree = "<group>"; };
+		350D6C37FDFDF7CDDF3D1B2D /* PrettyShotShareExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = PrettyShotShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A9ED5D8044BA6FD3B00BA76 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7CBE7AC8EA4B19A9F004C761 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7DF983732FA5D88EFC472A0B /* PrettyShotMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PrettyShotMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		92D9B76962F746E5EEDFC0AB /* PrettyShotApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PrettyShotApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7AA7D4F790D427662E85B0F /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		BCF2A6F4649DA4A6A2B90322 /* PrettyShot */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PrettyShot; path = .; sourceTree = SOURCE_ROOT; };
+		DFD07ACA2EFF5BBFE4EC6733 /* PrettyShotApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrettyShotApp.swift; sourceTree = "<group>"; };
+		FA9AC812B2B6E8C6A91AE82E /* PrettyShotMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrettyShotMacApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0C8D7E988D5E76819D18958F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0B543242A67AA2DBA3E9C622 /* PrettyShotCore in Frameworks */,
+				42B3981B069BE9460AB9F224 /* PrettyShotUI in Frameworks */,
+				5D232E6B8D048D94F5902BAB /* KeyboardShortcuts in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		295FAA87F6C30ABF93848689 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7F564FC2591071869A554F81 /* PrettyShotCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CCAC714861BB8BE3B7A6245D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B7005EE038943E5E1ECBC03A /* PrettyShotCore in Frameworks */,
+				91CD2F1F6053D5B17BB50E8C /* PrettyShotUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1AFB3457A3D3CB0F5C1AB4E3 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				7CBE7AC8EA4B19A9F004C761 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		3F925985BA26B8FA46BC520D /* PrettyShotApp */ = {
+			isa = PBXGroup;
+			children = (
+				1AFB3457A3D3CB0F5C1AB4E3 /* Resources */,
+				E8F9E0B3B4BD1D47417D617D /* ShareExtension */,
+				D10794DC93D678750C951265 /* Sources */,
+			);
+			path = PrettyShotApp;
+			sourceTree = "<group>";
+		};
+		587C958472CDD180A7CD26E4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				92D9B76962F746E5EEDFC0AB /* PrettyShotApp.app */,
+				7DF983732FA5D88EFC472A0B /* PrettyShotMac.app */,
+				350D6C37FDFDF7CDDF3D1B2D /* PrettyShotShareExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B711555BDA507C5ABC6504A2 = {
+			isa = PBXGroup;
+			children = (
+				D5E5ED0BCC15F06C6EFB3895 /* Packages */,
+				3F925985BA26B8FA46BC520D /* PrettyShotApp */,
+				E8725169A5B2285E143B6453 /* PrettyShotMac */,
+				587C958472CDD180A7CD26E4 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D10794DC93D678750C951265 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				DFD07ACA2EFF5BBFE4EC6733 /* PrettyShotApp.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		D5E5ED0BCC15F06C6EFB3895 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				BCF2A6F4649DA4A6A2B90322 /* PrettyShot */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		E8725169A5B2285E143B6453 /* PrettyShotMac */ = {
+			isa = PBXGroup;
+			children = (
+				F77ABEDA26469B485E89E6DA /* Resources */,
+				F635F60DC6DBB77A38CE156B /* Sources */,
+			);
+			path = PrettyShotMac;
+			sourceTree = "<group>";
+		};
+		E8F9E0B3B4BD1D47417D617D /* ShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				A7AA7D4F790D427662E85B0F /* ShareViewController.swift */,
+			);
+			path = ShareExtension;
+			sourceTree = "<group>";
+		};
+		F635F60DC6DBB77A38CE156B /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				FA9AC812B2B6E8C6A91AE82E /* PrettyShotMacApp.swift */,
+				26287F484729650CC6E42B48 /* ScreenshotCaptureService.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		F77ABEDA26469B485E89E6DA /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				5A9ED5D8044BA6FD3B00BA76 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		041A9BB73042F4FD4F5A2F09 /* PrettyShotMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C09D358F08898434E69113EF /* Build configuration list for PBXNativeTarget "PrettyShotMac" */;
+			buildPhases = (
+				CB40CF39E7BF1D114F3788FC /* Sources */,
+				8F22C28B462BAF585CA8DBEE /* Resources */,
+				0C8D7E988D5E76819D18958F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PrettyShotMac;
+			packageProductDependencies = (
+				F6714351DA3F0CAAD2BBB184 /* PrettyShotCore */,
+				DC1D26CB27711463EE60E185 /* PrettyShotUI */,
+				573FE6258E86160201426A37 /* KeyboardShortcuts */,
+			);
+			productName = PrettyShotMac;
+			productReference = 7DF983732FA5D88EFC472A0B /* PrettyShotMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+		5FE56ADAA3DEF3F935F2BFC7 /* PrettyShotShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9C9391F691DEBBBC47C96E44 /* Build configuration list for PBXNativeTarget "PrettyShotShareExtension" */;
+			buildPhases = (
+				FC647B1192A6F5DA2B3CBA54 /* Sources */,
+				295FAA87F6C30ABF93848689 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PrettyShotShareExtension;
+			packageProductDependencies = (
+				0DAD439823E6DF0E946F9C4F /* PrettyShotCore */,
+			);
+			productName = PrettyShotShareExtension;
+			productReference = 350D6C37FDFDF7CDDF3D1B2D /* PrettyShotShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		DF8449C04E2385AEF7DA2BDC /* PrettyShotApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B4C02F6765E3C7EA84FD1B84 /* Build configuration list for PBXNativeTarget "PrettyShotApp" */;
+			buildPhases = (
+				200BFE80775C7F7EF05D8193 /* Sources */,
+				FFDBB6D69FF81EC257F3D80C /* Resources */,
+				CCAC714861BB8BE3B7A6245D /* Frameworks */,
+				0362E8E8D95086D264301660 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				804974FF48C0BA6021020570 /* PBXTargetDependency */,
+			);
+			name = PrettyShotApp;
+			packageProductDependencies = (
+				AC2A0260F824B8B356CB2A92 /* PrettyShotCore */,
+				7C0053E85EE1F10ADECF2FB4 /* PrettyShotUI */,
+			);
+			productName = PrettyShotApp;
+			productReference = 92D9B76962F746E5EEDFC0AB /* PrettyShotApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3FC7D042BD8FEB6639F96C80 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					041A9BB73042F4FD4F5A2F09 = {
+						ProvisioningStyle = Automatic;
+					};
+					5FE56ADAA3DEF3F935F2BFC7 = {
+						DevelopmentTeam = ZY92V7S3F6;
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {
+								enabled = 1;
+							};
+						};
+					};
+					DF8449C04E2385AEF7DA2BDC = {
+						DevelopmentTeam = ZY92V7S3F6;
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {
+								enabled = 1;
+							};
+						};
+					};
+				};
+			};
+			buildConfigurationList = 70E208DD3594792916822D3F /* Build configuration list for PBXProject "PrettyShot" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = B711555BDA507C5ABC6504A2;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F1CB498AA86BB210E694F9C3 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
+				63E6CD23295342D6ABACEDD8 /* XCLocalSwiftPackageReference "." */,
+			);
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				DF8449C04E2385AEF7DA2BDC /* PrettyShotApp */,
+				041A9BB73042F4FD4F5A2F09 /* PrettyShotMac */,
+				5FE56ADAA3DEF3F935F2BFC7 /* PrettyShotShareExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8F22C28B462BAF585CA8DBEE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E242CC6511DB6209DCFF7285 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FFDBB6D69FF81EC257F3D80C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE22D74F5AFD85B50EB65CC5 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		200BFE80775C7F7EF05D8193 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4C09ED71FBD7A802DC5D52F0 /* PrettyShotApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CB40CF39E7BF1D114F3788FC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E5A15790372F627E482FC015 /* PrettyShotMacApp.swift in Sources */,
+				CFD061BF461A624ED3A3DDFF /* ScreenshotCaptureService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FC647B1192A6F5DA2B3CBA54 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2FE429A06A6BD8F0DDDF1027 /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		804974FF48C0BA6021020570 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5FE56ADAA3DEF3F935F2BFC7 /* PrettyShotShareExtension */;
+			targetProxy = 4377631F639617560C511E9C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		00370843173AC44B1FF06486 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PrettyShotApp/PrettyShotApp.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = ZY92V7S3F6;
+				INFOPLIST_FILE = PrettyShotApp/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.prettyshot.app;
+				PRODUCT_NAME = PrettyShot;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		26458F5EFB362743FE0E8906 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PrettyShotApp/ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = ZY92V7S3F6;
+				INFOPLIST_FILE = PrettyShotApp/ShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.prettyshot.app.shareextension;
+				PRODUCT_NAME = PrettyShotShareExtension;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		88399CA0720313D4A34B2FBD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PrettyShotApp/PrettyShotApp.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = ZY92V7S3F6;
+				INFOPLIST_FILE = PrettyShotApp/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.prettyshot.app;
+				PRODUCT_NAME = PrettyShot;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		999BD17DBAADACBEC0398F06 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PrettyShotApp/ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = ZY92V7S3F6;
+				INFOPLIST_FILE = PrettyShotApp/ShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.prettyshot.app.shareextension;
+				PRODUCT_NAME = PrettyShotShareExtension;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E12EA7F3CF7EB1C7C1284D4F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PrettyShotMac/PrettyShotMac.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = PrettyShotMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.prettyshot.mac;
+				PRODUCT_NAME = PrettyShotMac;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		F35E73CDCE68ADCDD988EEB6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		F3C3DA03AB019E150F1E9B45 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PrettyShotMac/PrettyShotMac.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = PrettyShotMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.prettyshot.mac;
+				PRODUCT_NAME = PrettyShotMac;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		FF5055885ED17C4F057B91A0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		70E208DD3594792916822D3F /* Build configuration list for PBXProject "PrettyShot" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF5055885ED17C4F057B91A0 /* Debug */,
+				F35E73CDCE68ADCDD988EEB6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9C9391F691DEBBBC47C96E44 /* Build configuration list for PBXNativeTarget "PrettyShotShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				26458F5EFB362743FE0E8906 /* Debug */,
+				999BD17DBAADACBEC0398F06 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B4C02F6765E3C7EA84FD1B84 /* Build configuration list for PBXNativeTarget "PrettyShotApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00370843173AC44B1FF06486 /* Debug */,
+				88399CA0720313D4A34B2FBD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C09D358F08898434E69113EF /* Build configuration list for PBXNativeTarget "PrettyShotMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F3C3DA03AB019E150F1E9B45 /* Debug */,
+				E12EA7F3CF7EB1C7C1284D4F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		63E6CD23295342D6ABACEDD8 /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F1CB498AA86BB210E694F9C3 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sindresorhus/KeyboardShortcuts";
+			requirement = {
+				kind = exactVersion;
+				version = 1.16.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		0DAD439823E6DF0E946F9C4F /* PrettyShotCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PrettyShotCore;
+		};
+		573FE6258E86160201426A37 /* KeyboardShortcuts */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F1CB498AA86BB210E694F9C3 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
+			productName = KeyboardShortcuts;
+		};
+		7C0053E85EE1F10ADECF2FB4 /* PrettyShotUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PrettyShotUI;
+		};
+		AC2A0260F824B8B356CB2A92 /* PrettyShotCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PrettyShotCore;
+		};
+		DC1D26CB27711463EE60E185 /* PrettyShotUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PrettyShotUI;
+		};
+		F6714351DA3F0CAAD2BBB184 /* PrettyShotCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PrettyShotCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 3FC7D042BD8FEB6639F96C80 /* Project object */;
+}

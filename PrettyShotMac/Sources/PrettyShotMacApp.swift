@@ -1,0 +1,334 @@
+import SwiftUI
+import AppKit
+@preconcurrency import KeyboardShortcuts
+import PrettyShotUI
+import PrettyShotCore
+
+private enum AppConstants {
+    static let editorWindowID = "editor-window"
+}
+
+@MainActor
+final class EditorWindowRouter {
+    static let shared = EditorWindowRouter()
+
+    private weak var trackedWindow: NSWindow?
+    private var openEditorWindowAction: (() -> Void)?
+
+    private init() {}
+
+    func registerOpenEditorWindowAction(_ action: @escaping () -> Void) {
+        openEditorWindowAction = action
+    }
+
+    func registerEditorWindow(_ window: NSWindow?) {
+        guard let window else { return }
+        window.identifier = NSUserInterfaceItemIdentifier(AppConstants.editorWindowID)
+        trackedWindow = window
+    }
+
+    func focusOrOpenEditorWindow() {
+        NSApp.activate(ignoringOtherApps: true)
+
+        if let trackedWindow, trackedWindow.isVisible {
+            trackedWindow.makeKeyAndOrderFront(nil)
+            return
+        }
+
+        if let existingWindow = existingEditorWindow() {
+            trackedWindow = existingWindow
+            existingWindow.makeKeyAndOrderFront(nil)
+            return
+        }
+
+        openEditorWindowAction?()
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [weak self] in
+            guard let self, let openedWindow = self.existingEditorWindow() else { return }
+            self.trackedWindow = openedWindow
+            openedWindow.makeKeyAndOrderFront(nil)
+        }
+    }
+
+    private func existingEditorWindow() -> NSWindow? {
+        NSApp.windows.first { $0.identifier?.rawValue == AppConstants.editorWindowID }
+    }
+}
+
+private struct EditorWindowAccessor: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async {
+            EditorWindowRouter.shared.registerEditorWindow(view.window)
+        }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        DispatchQueue.main.async {
+            EditorWindowRouter.shared.registerEditorWindow(nsView.window)
+        }
+    }
+}
+
+private struct EditorWindowRootView: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        EditorScreen()
+            .frame(minWidth: 900, minHeight: 600)
+            .onDrop(of: [.image, .fileURL], isTargeted: nil) { providers in
+                handleDrop(providers)
+            }
+            .background(EditorWindowAccessor())
+            .onAppear {
+                EditorWindowRouter.shared.registerOpenEditorWindowAction {
+                    openWindow(id: AppConstants.editorWindowID)
+                }
+            }
+    }
+
+    private func handleDrop(_ providers: [NSItemProvider]) -> Bool {
+        guard let provider = providers.first else { return false }
+
+        if provider.hasItemConformingToTypeIdentifier("public.image") {
+            provider.loadDataRepresentation(forTypeIdentifier: "public.image") { data, _ in
+                guard let data = data, let image = NSImage(data: data) else { return }
+                Task { @MainActor in
+                    EditorWindowRouter.shared.focusOrOpenEditorWindow()
+                    NotificationCenter.default.post(name: .loadImage, object: image)
+                }
+            }
+            return true
+        }
+
+        return false
+    }
+}
+
+@main
+struct PrettyShotMacApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+
+    var body: some Scene {
+        WindowGroup(id: AppConstants.editorWindowID) {
+            EditorWindowRootView()
+                .preferredColorScheme(.dark)
+        }
+        .windowStyle(.hiddenTitleBar)
+        .windowToolbarStyle(.unified(showsTitle: false))
+        .commands {
+            CommandGroup(replacing: .newItem) {
+                Button("Open Image...") {
+                    openImagePanel()
+                }
+                .keyboardShortcut("o", modifiers: .command)
+
+                Button("Paste from Clipboard") {
+                    pasteFromClipboard()
+                }
+                .keyboardShortcut("v", modifiers: .command)
+            }
+
+            CommandGroup(after: .newItem) {
+                Divider()
+
+                Button("Export...") {
+                    NotificationCenter.default.post(name: .showExportSheet, object: nil)
+                }
+                .keyboardShortcut("e", modifiers: .command)
+            }
+        }
+
+        Settings {
+            SettingsView()
+        }
+    }
+
+    private func openImagePanel() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image, .png, .jpeg, .heic, .tiff]
+        panel.allowsMultipleSelection = false
+
+        if panel.runModal() == .OK,
+           let url = panel.url,
+           let image = NSImage(contentsOf: url) {
+            EditorWindowRouter.shared.focusOrOpenEditorWindow()
+            NotificationCenter.default.post(name: .loadImage, object: image)
+        }
+    }
+
+    private func pasteFromClipboard() {
+        guard let image = ImageUtilities.imageFromClipboard() else { return }
+        EditorWindowRouter.shared.focusOrOpenEditorWindow()
+        NotificationCenter.default.post(name: .loadImage, object: image)
+    }
+}
+
+// MARK: - App Delegate
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var defaultsObserver: NSObjectProtocol?
+    private var statusItem: NSStatusItem?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        setupStatusItem()
+        registerScreenshotHotkey()
+        applyGlobalHotkeySetting()
+        observeSettingsChanges()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        KeyboardShortcuts.disable(.captureScreenshot)
+        if let defaultsObserver {
+            NotificationCenter.default.removeObserver(defaultsObserver)
+        }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag {
+            EditorWindowRouter.shared.focusOrOpenEditorWindow()
+        }
+        return true
+    }
+
+    private func setupStatusItem() {
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+
+        guard let button = statusItem?.button else { return }
+        button.image = NSImage(
+            systemSymbolName: "camera.viewfinder",
+            accessibilityDescription: "PrettyShot"
+        )
+        button.image?.isTemplate = true
+        button.action = #selector(statusItemClicked)
+        button.target = self
+    }
+
+    @objc private func statusItemClicked() {
+        EditorWindowRouter.shared.focusOrOpenEditorWindow()
+    }
+
+    private func registerScreenshotHotkey() {
+        KeyboardShortcuts.onKeyUp(for: .captureScreenshot) {
+            Task { @MainActor in
+                await ScreenshotCaptureService.shared.captureInteractiveScreenshotAndLoad()
+            }
+        }
+    }
+
+    private func applyGlobalHotkeySetting() {
+        let isEnabled = (UserDefaults.standard.object(forKey: "globalHotkeyEnabled") as? Bool) ?? true
+
+        if isEnabled {
+            KeyboardShortcuts.enable(.captureScreenshot)
+        } else {
+            KeyboardShortcuts.disable(.captureScreenshot)
+        }
+    }
+
+    private func observeSettingsChanges() {
+        defaultsObserver = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.applyGlobalHotkeySetting()
+            }
+        }
+    }
+}
+
+// MARK: - Notification Names
+
+extension Notification.Name {
+    static let loadImage = Notification.Name("loadImage")
+    static let showExportSheet = Notification.Name("showExportSheet")
+}
+
+// MARK: - Keyboard Shortcuts
+
+extension KeyboardShortcuts.Name {
+    @MainActor static let captureScreenshot = Self(
+        "captureScreenshot",
+        default: .init(.two, modifiers: [.command, .shift])
+    )
+}
+
+// MARK: - Settings View
+
+struct SettingsView: View {
+    @AppStorage(ExportPreferences.defaultExportFormatKey) private var defaultExportFormat = "png"
+    @AppStorage(ExportPreferences.defaultExportQualityKey) private var defaultExportQuality = 1.0
+    @AppStorage("showWelcomeOnLaunch") private var showWelcomeOnLaunch = true
+    @AppStorage("globalHotkeyEnabled") private var globalHotkeyEnabled = true
+
+    var body: some View {
+        TabView {
+            GeneralSettingsView(
+                showWelcomeOnLaunch: $showWelcomeOnLaunch,
+                globalHotkeyEnabled: $globalHotkeyEnabled
+            )
+            .tabItem {
+                Label("General", systemImage: "gear")
+            }
+
+            ExportSettingsView(
+                defaultExportFormat: $defaultExportFormat,
+                defaultExportQuality: $defaultExportQuality
+            )
+            .tabItem {
+                Label("Export", systemImage: "square.and.arrow.up")
+            }
+        }
+        .frame(width: 450, height: 280)
+    }
+}
+
+struct GeneralSettingsView: View {
+    @Binding var showWelcomeOnLaunch: Bool
+    @Binding var globalHotkeyEnabled: Bool
+
+    var body: some View {
+        Form {
+            Toggle("Show welcome screen on launch", isOn: $showWelcomeOnLaunch)
+
+            Toggle("Enable global hotkeys", isOn: $globalHotkeyEnabled)
+
+            Section("Screenshot Hotkey") {
+                KeyboardShortcuts.Recorder("Shortcut:", name: .captureScreenshot)
+                    .disabled(!globalHotkeyEnabled)
+
+                Text("Default is ⌘⇧2. Triggering it opens interactive capture and loads the result into PrettyShot.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding()
+    }
+}
+
+struct ExportSettingsView: View {
+    @Binding var defaultExportFormat: String
+    @Binding var defaultExportQuality: Double
+
+    var body: some View {
+        Form {
+            Picker("Default Format", selection: $defaultExportFormat) {
+                Text("PNG").tag("png")
+                Text("JPEG").tag("jpeg")
+                Text("HEIC").tag("heic")
+            }
+
+            if defaultExportFormat != "png" {
+                VStack(alignment: .leading) {
+                    Text("Default Quality: \(Int(defaultExportQuality * 100))%")
+                    Slider(value: $defaultExportQuality, in: 0.1...1.0)
+                }
+            }
+        }
+        .padding()
+    }
+}

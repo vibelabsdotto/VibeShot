@@ -1,0 +1,861 @@
+import Foundation
+import CoreGraphics
+import CoreImage
+import CoreImage.CIFilterBuiltins
+
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
+
+/// Service for processing and compositing images with annotations and styling
+public actor ImageProcessor {
+
+    // MARK: - Types
+
+    public enum ProcessingError: Error, LocalizedError, Sendable {
+        case invalidImage
+        case contextCreationFailed
+        case renderingFailed
+        case blurFailed
+        case compositionFailed
+
+        public var errorDescription: String? {
+            switch self {
+            case .invalidImage:
+                return "The provided image is invalid"
+            case .contextCreationFailed:
+                return "Failed to create graphics context"
+            case .renderingFailed:
+                return "Failed to render the image"
+            case .blurFailed:
+                return "Failed to apply blur effect"
+            case .compositionFailed:
+                return "Failed to compose the final image"
+            }
+        }
+    }
+
+    // MARK: - Properties
+
+    private let deviceFrameService: DeviceFrameService
+    private let ciContext: CIContext
+
+    // MARK: - Initialization
+
+    public init() {
+        self.deviceFrameService = DeviceFrameService()
+        self.ciContext = CIContext()
+    }
+
+    // MARK: - Public Methods
+
+    /// Processes a screenshot document and returns the final composited image
+    /// - Parameter document: The screenshot document to process
+    /// - Returns: The final processed image
+    public func processDocument(_ document: ScreenshotDocument) async throws -> PlatformImage {
+        // 1. Start with the original image
+        guard let cgImage = document.originalImage.cgImageRepresentation else {
+            throw ProcessingError.invalidImage
+        }
+
+        let imageSize = document.originalImage.size
+
+        // 2. Apply annotations to the screenshot
+        let annotatedImage = try await applyAnnotations(
+            to: cgImage,
+            annotations: document.annotations,
+            imageSize: imageSize
+        )
+
+        // 3. Apply corner radius if needed
+        let roundedImage = try applyCornerRadius(
+            to: annotatedImage,
+            radius: document.styling.cornerRadius,
+            imageSize: imageSize
+        )
+
+        // 4. Apply device frame if specified
+        let framedImage: CGImage
+        let framedSize: CGSize
+
+        if let deviceFrame = document.styling.deviceFrame {
+            (framedImage, framedSize) = try await applyDeviceFrame(
+                to: roundedImage,
+                frame: deviceFrame,
+                imageSize: imageSize
+            )
+        } else {
+            framedImage = roundedImage
+            framedSize = imageSize
+        }
+
+        // 5. Compose with background and shadow
+        let finalImage = try composeWithBackground(
+            image: framedImage,
+            imageSize: framedSize,
+            styling: document.styling
+        )
+
+        return finalImage
+    }
+
+    /// Applies a single annotation to an image
+    /// - Parameters:
+    ///   - annotation: The annotation to apply
+    ///   - image: The image to annotate
+    /// - Returns: The annotated image
+    public func applyAnnotation(
+        _ annotation: Annotation,
+        to image: PlatformImage
+    ) async throws -> PlatformImage {
+        guard let cgImage = image.cgImageRepresentation else {
+            throw ProcessingError.invalidImage
+        }
+
+        let result = try await applyAnnotations(
+            to: cgImage,
+            annotations: [annotation],
+            imageSize: image.size
+        )
+
+        return platformImage(from: result, size: image.size)
+    }
+
+    /// Renders a preview of the document at a reduced scale for performance
+    /// - Parameters:
+    ///   - document: The document to preview
+    ///   - maxDimension: Maximum dimension for the preview
+    /// - Returns: Preview image
+    public func renderPreview(
+        of document: ScreenshotDocument,
+        maxDimension: CGFloat = 800
+    ) async throws -> PlatformImage {
+        // For preview, we process at full quality but could optimize later
+        return try await processDocument(document)
+    }
+
+    // MARK: - Annotation Application
+
+    private func applyAnnotations(
+        to cgImage: CGImage,
+        annotations: [Annotation],
+        imageSize: CGSize
+    ) async throws -> CGImage {
+        guard !annotations.isEmpty else {
+            return cgImage
+        }
+
+        let width = Int(imageSize.width)
+        let height = Int(imageSize.height)
+
+        guard let context = createContext(width: width, height: height) else {
+            throw ProcessingError.contextCreationFailed
+        }
+
+        // Draw the original image
+        let imageRect = CGRect(origin: .zero, size: imageSize)
+        context.draw(cgImage, in: imageRect)
+
+        // Apply each annotation
+        for annotation in annotations {
+            try await applyAnnotation(annotation, to: context, imageSize: imageSize, originalImage: cgImage)
+        }
+
+        guard let result = context.makeImage() else {
+            throw ProcessingError.renderingFailed
+        }
+
+        return result
+    }
+
+    private func applyAnnotation(
+        _ annotation: Annotation,
+        to context: CGContext,
+        imageSize: CGSize,
+        originalImage: CGImage
+    ) async throws {
+        let color = cgColor(from: annotation.color)
+
+        // Transform frame from SwiftUI coordinates (origin top-left, Y down)
+        // to Core Graphics coordinates (origin bottom-left, Y up)
+        let flippedFrame = flipYCoordinate(annotation.frame, imageHeight: imageSize.height)
+
+        switch annotation.type {
+        case .underline:
+            drawUnderline(in: context, frame: flippedFrame, color: color, properties: annotation.properties)
+
+        case .highlight:
+            drawHighlight(in: context, frame: flippedFrame, color: color)
+
+        case .redact:
+            drawRedaction(in: context, frame: flippedFrame, color: color)
+
+        case .blur:
+            try await drawBlur(
+                in: context,
+                sourceFrame: annotation.frame,
+                destinationFrame: flippedFrame,
+                imageSize: imageSize,
+                originalImage: originalImage,
+                properties: annotation.properties
+            )
+
+        case .strikethrough:
+            drawStrikethrough(in: context, frame: flippedFrame, color: color, properties: annotation.properties)
+
+        case .text:
+            drawText(in: context, frame: flippedFrame, color: color, properties: annotation.properties)
+
+        case .rectangle:
+            drawRectangle(in: context, frame: flippedFrame, color: color, properties: annotation.properties)
+
+        case .arrow:
+            let (startPoint, endPoint) = resolvedDirectionalPoints(
+                from: annotation,
+                imageHeight: imageSize.height
+            )
+            drawArrow(
+                in: context,
+                startPoint: startPoint,
+                endPoint: endPoint,
+                color: color,
+                properties: annotation.properties
+            )
+
+        case .circle:
+            drawCircle(in: context, frame: flippedFrame, color: color, properties: annotation.properties)
+
+        case .line:
+            let (startPoint, endPoint) = resolvedDirectionalPoints(
+                from: annotation,
+                imageHeight: imageSize.height
+            )
+            drawLine(
+                in: context,
+                startPoint: startPoint,
+                endPoint: endPoint,
+                color: color,
+                properties: annotation.properties
+            )
+
+        case .freehand:
+            let points = resolvedFreehandPoints(
+                from: annotation,
+                imageHeight: imageSize.height
+            )
+            drawFreehand(
+                in: context,
+                points: points,
+                color: color,
+                properties: annotation.properties
+            )
+        }
+    }
+
+    // MARK: - Drawing Methods
+
+    private func drawUnderline(
+        in context: CGContext,
+        frame: CGRect,
+        color: CGColor,
+        properties: AnnotationProperties
+    ) {
+        context.saveGState()
+        context.setStrokeColor(color)
+        context.setLineWidth(properties.strokeWidth)
+        context.setLineCap(.round)
+
+        let y = frame.maxY - properties.strokeWidth / 2
+        context.move(to: CGPoint(x: frame.minX, y: y))
+        context.addLine(to: CGPoint(x: frame.maxX, y: y))
+        context.strokePath()
+
+        context.restoreGState()
+    }
+
+    private func drawHighlight(
+        in context: CGContext,
+        frame: CGRect,
+        color: CGColor
+    ) {
+        context.saveGState()
+        context.setFillColor(color)
+        context.setBlendMode(.multiply)
+        context.fill(frame)
+        context.restoreGState()
+    }
+
+    private func drawRedaction(
+        in context: CGContext,
+        frame: CGRect,
+        color: CGColor
+    ) {
+        context.saveGState()
+        context.setFillColor(color)
+        context.fill(frame)
+        context.restoreGState()
+    }
+
+    private func drawBlur(
+        in context: CGContext,
+        sourceFrame: CGRect,
+        destinationFrame: CGRect,
+        imageSize: CGSize,
+        originalImage: CGImage,
+        properties: AnnotationProperties
+    ) async throws {
+        guard imageSize.width > 0, imageSize.height > 0 else {
+            return
+        }
+
+        // Annotation geometry is in document/layout units, while CGImage crop rects
+        // are in pixel units. Scale source rect explicitly before cropping.
+        let pixelScaleX = CGFloat(originalImage.width) / imageSize.width
+        let pixelScaleY = CGFloat(originalImage.height) / imageSize.height
+        let pixelSourceFrame = CGRect(
+            x: sourceFrame.minX * pixelScaleX,
+            y: sourceFrame.minY * pixelScaleY,
+            width: sourceFrame.width * pixelScaleX,
+            height: sourceFrame.height * pixelScaleY
+        )
+
+        let imageBounds = CGRect(
+            x: 0,
+            y: 0,
+            width: CGFloat(originalImage.width),
+            height: CGFloat(originalImage.height)
+        )
+        let cropRect = clampedIntegralCropRect(pixelSourceFrame, bounds: imageBounds)
+        guard !cropRect.isEmpty,
+              let croppedImage = originalImage.cropping(to: cropRect) else {
+            return
+        }
+
+        let gaussianRadius = BlurCalibration.exportGaussianRadius(from: properties.blurRadius)
+        let blurredCGImage = try blurImageWithCoreImage(croppedImage, blurRadius: gaussianRadius)
+
+        context.saveGState()
+        context.draw(blurredCGImage, in: destinationFrame)
+        context.restoreGState()
+    }
+
+    private func blurImageWithCoreImage(
+        _ image: CGImage,
+        blurRadius: CGFloat
+    ) throws -> CGImage {
+        let inputImage = CIImage(cgImage: image)
+        let filter = CIFilter.gaussianBlur()
+        filter.inputImage = inputImage.clampedToExtent()
+        filter.radius = Float(blurRadius)
+
+        guard let outputImage = filter.outputImage?.cropped(to: inputImage.extent),
+              let blurredImage = ciContext.createCGImage(outputImage, from: inputImage.extent) else {
+            throw ProcessingError.blurFailed
+        }
+
+        return blurredImage
+    }
+
+    private func drawStrikethrough(
+        in context: CGContext,
+        frame: CGRect,
+        color: CGColor,
+        properties: AnnotationProperties
+    ) {
+        context.saveGState()
+        context.setStrokeColor(color)
+        context.setLineWidth(properties.strokeWidth)
+        context.setLineCap(.round)
+
+        let y = frame.midY
+        context.move(to: CGPoint(x: frame.minX, y: y))
+        context.addLine(to: CGPoint(x: frame.maxX, y: y))
+        context.strokePath()
+
+        context.restoreGState()
+    }
+
+    private func drawText(
+        in context: CGContext,
+        frame: CGRect,
+        color: CGColor,
+        properties: AnnotationProperties
+    ) {
+        guard let text = properties.text else { return }
+
+        context.saveGState()
+
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: platformFont(name: properties.fontName, size: properties.fontSize),
+            .foregroundColor: platformColor(from: color)
+        ]
+
+        let attributedString = NSAttributedString(string: text, attributes: attributes)
+
+        #if canImport(UIKit)
+        UIGraphicsPushContext(context)
+        attributedString.draw(in: frame)
+        UIGraphicsPopContext()
+        #elseif canImport(AppKit)
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+        attributedString.draw(in: frame)
+        NSGraphicsContext.restoreGraphicsState()
+        #endif
+
+        context.restoreGState()
+    }
+
+    private func drawRectangle(
+        in context: CGContext,
+        frame: CGRect,
+        color: CGColor,
+        properties: AnnotationProperties
+    ) {
+        context.saveGState()
+
+        if properties.isFilled {
+            context.setFillColor(color)
+            context.fill(frame)
+        } else {
+            context.setStrokeColor(color)
+            context.setLineWidth(properties.strokeWidth)
+            context.stroke(frame)
+        }
+
+        context.restoreGState()
+    }
+
+    private func drawCircle(
+        in context: CGContext,
+        frame: CGRect,
+        color: CGColor,
+        properties: AnnotationProperties
+    ) {
+        context.saveGState()
+
+        let ellipseRect = frame
+
+        if properties.isFilled {
+            context.setFillColor(color)
+            context.fillEllipse(in: ellipseRect)
+        } else {
+            context.setStrokeColor(color)
+            context.setLineWidth(properties.strokeWidth)
+            context.strokeEllipse(in: ellipseRect)
+        }
+
+        context.restoreGState()
+    }
+
+    private func drawLine(
+        in context: CGContext,
+        startPoint: CGPoint,
+        endPoint: CGPoint,
+        color: CGColor,
+        properties: AnnotationProperties
+    ) {
+        context.saveGState()
+        context.setStrokeColor(color)
+        context.setLineWidth(properties.strokeWidth)
+        context.setLineCap(.round)
+
+        context.move(to: startPoint)
+        context.addLine(to: endPoint)
+        context.strokePath()
+
+        context.restoreGState()
+    }
+
+    private func drawArrow(
+        in context: CGContext,
+        startPoint: CGPoint,
+        endPoint: CGPoint,
+        color: CGColor,
+        properties: AnnotationProperties
+    ) {
+        context.saveGState()
+        context.setStrokeColor(color)
+        context.setFillColor(color)
+        context.setLineWidth(properties.strokeWidth)
+        context.setLineCap(.round)
+        context.setLineJoin(.round)
+
+        // Draw the line
+        context.move(to: startPoint)
+        context.addLine(to: endPoint)
+        context.strokePath()
+
+        // Calculate arrow head
+        let angle = atan2(endPoint.y - startPoint.y, endPoint.x - startPoint.x)
+        let arrowLength = properties.arrowHeadSize
+
+        let arrowAngle: CGFloat = .pi / 6 // 30 degrees
+
+        let arrowPoint1 = CGPoint(
+            x: endPoint.x - arrowLength * cos(angle - arrowAngle),
+            y: endPoint.y - arrowLength * sin(angle - arrowAngle)
+        )
+        let arrowPoint2 = CGPoint(
+            x: endPoint.x - arrowLength * cos(angle + arrowAngle),
+            y: endPoint.y - arrowLength * sin(angle + arrowAngle)
+        )
+
+        // Draw arrow head
+        context.move(to: endPoint)
+        context.addLine(to: arrowPoint1)
+        context.addLine(to: arrowPoint2)
+        context.closePath()
+        context.fillPath()
+
+        context.restoreGState()
+    }
+
+    private func drawFreehand(
+        in context: CGContext,
+        points: [CGPoint],
+        color: CGColor,
+        properties: AnnotationProperties
+    ) {
+        guard !points.isEmpty else {
+            return
+        }
+
+        context.saveGState()
+        context.setStrokeColor(color)
+        context.setFillColor(color)
+        context.setLineWidth(properties.strokeWidth)
+        context.setLineCap(.round)
+        context.setLineJoin(.round)
+
+        if points.count == 1, let point = points.first {
+            let radius = properties.strokeWidth / 2
+            let dotRect = CGRect(
+                x: point.x - radius,
+                y: point.y - radius,
+                width: radius * 2,
+                height: radius * 2
+            )
+            context.fillEllipse(in: dotRect)
+            context.restoreGState()
+            return
+        }
+
+        context.move(to: points[0])
+        for point in points.dropFirst() {
+            context.addLine(to: point)
+        }
+        context.strokePath()
+        context.restoreGState()
+    }
+
+    // MARK: - Corner Radius
+
+    private func applyCornerRadius(
+        to cgImage: CGImage,
+        radius: CGFloat,
+        imageSize: CGSize
+    ) throws -> CGImage {
+        guard radius > 0 else {
+            return cgImage
+        }
+
+        let width = Int(imageSize.width)
+        let height = Int(imageSize.height)
+
+        guard let context = createContext(width: width, height: height, withAlpha: true) else {
+            throw ProcessingError.contextCreationFailed
+        }
+
+        let rect = CGRect(origin: .zero, size: imageSize)
+        let path = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+
+        context.addPath(path)
+        context.clip()
+        context.draw(cgImage, in: rect)
+
+        guard let result = context.makeImage() else {
+            throw ProcessingError.renderingFailed
+        }
+
+        return result
+    }
+
+    // MARK: - Device Frame
+
+    private func applyDeviceFrame(
+        to cgImage: CGImage,
+        frame: DeviceFrame,
+        imageSize: CGSize
+    ) async throws -> (CGImage, CGSize) {
+        let inputImage = platformImage(from: cgImage, size: imageSize)
+        let framedImage = try await deviceFrameService.applyFrame(to: inputImage, frame: frame)
+
+        guard let framedCGImage = framedImage.cgImageRepresentation else {
+            throw ProcessingError.renderingFailed
+        }
+
+        return (framedCGImage, framedImage.size)
+    }
+
+    // MARK: - Background Composition
+
+    private func composeWithBackground(
+        image: CGImage,
+        imageSize: CGSize,
+        styling: StylingOptions
+    ) throws -> PlatformImage {
+        let padding = styling.padding
+        let shadow = styling.shadow
+
+        // Calculate final canvas size
+        let canvasWidth = imageSize.width + padding.leading + padding.trailing
+        let canvasHeight = imageSize.height + padding.top + padding.bottom
+
+        let width = Int(canvasWidth)
+        let height = Int(canvasHeight)
+
+        guard let context = createContext(width: width, height: height, withAlpha: true) else {
+            throw ProcessingError.contextCreationFailed
+        }
+
+        let canvasRect = CGRect(x: 0, y: 0, width: canvasWidth, height: canvasHeight)
+        let imageRect = CGRect(
+            x: padding.leading,
+            y: padding.bottom, // Note: Core Graphics uses bottom-left origin
+            width: imageSize.width,
+            height: imageSize.height
+        )
+
+        // Draw background
+        drawBackground(styling.background, in: context, rect: canvasRect)
+
+        // Draw shadow if needed
+        if shadow.radius > 0 {
+            context.saveGState()
+            context.setShadow(
+                offset: CGSize(width: shadow.offsetX, height: -shadow.offsetY),
+                blur: shadow.radius,
+                color: cgColor(from: shadow.color).copy(alpha: shadow.opacity)
+            )
+            context.setFillColor(CGColor(gray: 1, alpha: 1))
+
+            // Draw a shape for the shadow to cast from
+            // Use rounded rect if corner radius is applied to match the image shape
+            let cornerRadius = styling.cornerRadius
+            if cornerRadius > 0 {
+                let shadowPath = CGPath(
+                    roundedRect: imageRect,
+                    cornerWidth: cornerRadius,
+                    cornerHeight: cornerRadius,
+                    transform: nil
+                )
+                context.addPath(shadowPath)
+                context.fillPath()
+            } else {
+                context.fill(imageRect)
+            }
+            context.restoreGState()
+        }
+
+        // Draw the image
+        context.draw(image, in: imageRect)
+
+        guard let result = context.makeImage() else {
+            throw ProcessingError.compositionFailed
+        }
+
+        return platformImage(from: result, size: CGSize(width: canvasWidth, height: canvasHeight))
+    }
+
+    private func drawBackground(
+        _ background: CanvasBackground,
+        in context: CGContext,
+        rect: CGRect
+    ) {
+        switch background {
+        case .solidColor(let color):
+            context.setFillColor(cgColor(from: color))
+            context.fill(rect)
+
+        case .gradient(let gradient):
+            drawGradient(gradient, in: context, rect: rect)
+
+        case .wallpaper(let type):
+            drawGradient(type.legacyFallbackGradient, in: context, rect: rect)
+
+        case .transparent:
+            context.clear(rect)
+        }
+    }
+
+    private func drawGradient(
+        _ gradient: GradientStyle,
+        in context: CGContext,
+        rect: CGRect
+    ) {
+        let colors = gradient.colors.map { cgColor(from: $0) } as CFArray
+        let locations: [CGFloat] = gradient.colors.indices.map {
+            CGFloat($0) / CGFloat(gradient.colors.count - 1)
+        }
+
+        guard let cgGradient = CGGradient(
+            colorsSpace: CGColorSpaceCreateDeviceRGB(),
+            colors: colors,
+            locations: locations
+        ) else {
+            return
+        }
+
+        let startPoint = CGPoint(
+            x: rect.minX + gradient.startPoint.x * rect.width,
+            y: rect.minY + gradient.startPoint.y * rect.height
+        )
+        let endPoint = CGPoint(
+            x: rect.minX + gradient.endPoint.x * rect.width,
+            y: rect.minY + gradient.endPoint.y * rect.height
+        )
+
+        context.drawLinearGradient(
+            cgGradient,
+            start: startPoint,
+            end: endPoint,
+            options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+        )
+    }
+
+    // MARK: - Coordinate Transformation
+
+    /// Flips Y coordinate from SwiftUI coordinate system (origin top-left, Y down)
+    /// to Core Graphics coordinate system (origin bottom-left, Y up)
+    private func flipYCoordinate(_ frame: CGRect, imageHeight: CGFloat) -> CGRect {
+        CGRect(
+            x: frame.origin.x,
+            y: imageHeight - frame.origin.y - frame.height,
+            width: frame.width,
+            height: frame.height
+        )
+    }
+
+    private func flipYPoint(_ point: CGPoint, imageHeight: CGFloat) -> CGPoint {
+        CGPoint(x: point.x, y: imageHeight - point.y)
+    }
+
+    private func resolvedDirectionalPoints(
+        from annotation: Annotation,
+        imageHeight: CGFloat
+    ) -> (CGPoint, CGPoint) {
+        if let startPoint = annotation.startPoint,
+           let endPoint = annotation.endPoint {
+            return (
+                flipYPoint(startPoint, imageHeight: imageHeight),
+                flipYPoint(endPoint, imageHeight: imageHeight)
+            )
+        }
+
+        let fallbackFrame = annotation.frame.standardized
+        return (
+            flipYPoint(
+                CGPoint(x: fallbackFrame.minX, y: fallbackFrame.minY),
+                imageHeight: imageHeight
+            ),
+            flipYPoint(
+                CGPoint(x: fallbackFrame.maxX, y: fallbackFrame.maxY),
+                imageHeight: imageHeight
+            )
+        )
+    }
+
+    private func resolvedFreehandPoints(
+        from annotation: Annotation,
+        imageHeight: CGFloat
+    ) -> [CGPoint] {
+        if let pathPoints = annotation.pathPoints, !pathPoints.isEmpty {
+            return pathPoints.map { flipYPoint($0, imageHeight: imageHeight) }
+        }
+
+        let fallbackFrame = annotation.frame.standardized
+        return [
+            flipYPoint(
+                CGPoint(x: fallbackFrame.minX, y: fallbackFrame.minY),
+                imageHeight: imageHeight
+            ),
+            flipYPoint(
+                CGPoint(x: fallbackFrame.maxX, y: fallbackFrame.maxY),
+                imageHeight: imageHeight
+            )
+        ]
+    }
+
+    private func clampedIntegralCropRect(_ rect: CGRect, bounds: CGRect) -> CGRect {
+        let clampedRect = rect.standardized.intersection(bounds)
+        guard !clampedRect.isNull, !clampedRect.isEmpty else {
+            return .zero
+        }
+
+        let integralRect = clampedRect.integral.intersection(bounds)
+        guard !integralRect.isNull, !integralRect.isEmpty else {
+            return .zero
+        }
+
+        return integralRect
+    }
+
+    // MARK: - Helper Methods
+
+    private func createContext(
+        width: Int,
+        height: Int,
+        withAlpha: Bool = false
+    ) -> CGContext? {
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        let bitmapInfo: UInt32 = withAlpha
+            ? CGImageAlphaInfo.premultipliedLast.rawValue
+            : CGImageAlphaInfo.noneSkipLast.rawValue
+
+        return CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: width * 4,
+            space: colorSpace,
+            bitmapInfo: bitmapInfo
+        )
+    }
+
+    private func cgColor(from color: AnnotationColor) -> CGColor {
+        CGColor(
+            red: color.red,
+            green: color.green,
+            blue: color.blue,
+            alpha: color.alpha
+        )
+    }
+
+    private func platformImage(from cgImage: CGImage, size: CGSize) -> PlatformImage {
+        #if canImport(UIKit)
+        return UIImage(cgImage: cgImage)
+        #elseif canImport(AppKit)
+        return NSImage(cgImage: cgImage, size: size)
+        #endif
+    }
+
+    private func platformFont(name: String, size: CGFloat) -> Any {
+        #if canImport(UIKit)
+        return UIFont(name: name, size: size) ?? UIFont.systemFont(ofSize: size)
+        #elseif canImport(AppKit)
+        return NSFont(name: name, size: size) ?? NSFont.systemFont(ofSize: size)
+        #endif
+    }
+
+    private func platformColor(from cgColor: CGColor) -> Any {
+        #if canImport(UIKit)
+        return UIColor(cgColor: cgColor)
+        #elseif canImport(AppKit)
+        return NSColor(cgColor: cgColor) ?? NSColor.black
+        #endif
+    }
+}

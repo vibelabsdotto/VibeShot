@@ -1,0 +1,94 @@
+import SwiftUI
+import PrettyShotUI
+import PrettyShotCore
+
+@main
+struct PrettyShotApp: App {
+    @State private var viewModel = EditorViewModel()
+    private let appGroupID = "group.com.prettyshot.shared"
+    private let appGroupLoadRetryCount = 3
+    private let appGroupLoadRetryDelayNanoseconds: UInt64 = 150_000_000
+
+    var body: some Scene {
+        WindowGroup {
+            EditorScreen(viewModel: viewModel)
+                .preferredColorScheme(.dark)
+                .onOpenURL { url in
+                    Task { @MainActor in
+                        await handleOpenURL(url)
+                    }
+                }
+        }
+    }
+
+    @MainActor
+    private func handleOpenURL(_ url: URL) async {
+        switch IncomingImageSourceParser.parse(url) {
+        case .appGroupFile(let name):
+            guard let containerURL = FileManager.default.containerURL(
+                forSecurityApplicationGroupIdentifier: appGroupID
+            ) else {
+                print("Failed to access app group container: \(appGroupID)")
+                return
+            }
+            await loadImageFromAppGroupFile(
+                named: name,
+                in: containerURL
+            )
+
+        case .localFile(let fileURL):
+            _ = await loadImage(from: fileURL)
+
+        case .unsupported:
+            _ = await loadImage(from: url)
+        }
+    }
+
+    @MainActor
+    private func loadImageFromAppGroupFile(named name: String, in containerURL: URL) async {
+        let fileURL = containerURL.appendingPathComponent(name)
+
+        for attempt in 1...appGroupLoadRetryCount {
+            let isFinalAttempt = attempt == appGroupLoadRetryCount
+            if await loadImage(from: fileURL, logErrors: isFinalAttempt) {
+                removeSharedFileIfNeeded(at: fileURL)
+                return
+            }
+
+            guard !isFinalAttempt else { break }
+            try? await Task.sleep(nanoseconds: appGroupLoadRetryDelayNanoseconds)
+        }
+
+        print("Failed to load shared app-group image after \(appGroupLoadRetryCount) attempts: \(fileURL.lastPathComponent)")
+    }
+
+    @MainActor
+    private func loadImage(from url: URL, logErrors: Bool = true) async -> Bool {
+        do {
+            let data = try Data(contentsOf: url)
+            guard let image = PlatformImage(data: data) else {
+                if logErrors {
+                    print("Failed to decode image data from URL: \(url)")
+                }
+                return false
+            }
+            await viewModel.loadScreenshot(image)
+            return true
+        } catch {
+            if logErrors {
+                print("Failed to load image from URL \(url): \(error)")
+            }
+            return false
+        }
+    }
+
+    private func removeSharedFileIfNeeded(at url: URL) {
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
+
+        do {
+            try FileManager.default.removeItem(at: url)
+        } catch {
+            print("Failed to remove shared app-group file \(url.lastPathComponent): \(error)")
+        }
+    }
+}

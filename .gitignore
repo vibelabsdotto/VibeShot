@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+
+# SwiftPM / Xcode build artifacts
+.build/
+.swiftpm/
+Package.pins
+
+# Xcode / DerivedData
+.derivedData/
+.derivedData-codex/
+DerivedData/
+
+# User-specific Xcode state
+*.xcuserstate
+*.moved-aside
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+
+xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+
+# Fastlane / test reports (if added later)
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/
