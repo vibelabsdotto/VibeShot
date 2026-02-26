@@ -22,6 +22,7 @@ enum EditorControlMode: String, CaseIterable {
 
 /// Style sections shown in the first control bar when in settings mode.
 enum EditorStyleSection: String, CaseIterable {
+    case format
     case background
     case corners
     case border
@@ -31,6 +32,7 @@ enum EditorStyleSection: String, CaseIterable {
 
     var title: String {
         switch self {
+        case .format: return "Format"
         case .background: return "Background"
         case .corners: return "Corners"
         case .border: return "Border"
@@ -42,6 +44,7 @@ enum EditorStyleSection: String, CaseIterable {
 
     var iconName: String {
         switch self {
+        case .format: return "aspectratio"
         case .background: return "rectangle.fill"
         case .corners: return "squareshape.squareshape.dotted"
         case .border: return "line.3.horizontal"
@@ -53,7 +56,7 @@ enum EditorStyleSection: String, CaseIterable {
 }
 
 enum EditorControlState {
-    static let defaultStyleSection: EditorStyleSection = .background
+    static let defaultStyleSection: EditorStyleSection = .format
 
     static func sanitizedStyleSection(
         _ styleSection: EditorStyleSection?,

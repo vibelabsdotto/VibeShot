@@ -3,7 +3,7 @@ import XCTest
 
 final class StylingSectionStateCodecTests: XCTestCase {
     func testRoundTripEncodeDecodeForMultipleSections() {
-        let original: Set<StylingSection> = [.background, .padding, .deviceFrame]
+        let original: Set<StylingSection> = [.format, .background, .padding, .deviceFrame]
 
         let encoded = StylingSectionStateCodec.encode(original)
         let decoded = StylingSectionStateCodec.decode(encoded)
@@ -17,8 +17,8 @@ final class StylingSectionStateCodecTests: XCTestCase {
         XCTAssertEqual(decoded, Set([.background, .padding]))
     }
 
-    func testDecodeFallsBackToBackgroundForEmptyOrUnknownState() {
-        XCTAssertEqual(StylingSectionStateCodec.decode(""), Set([.background]))
-        XCTAssertEqual(StylingSectionStateCodec.decode("unknown"), Set([.background]))
+    func testDecodeFallsBackToFormatForEmptyOrUnknownState() {
+        XCTAssertEqual(StylingSectionStateCodec.decode(""), Set([.format]))
+        XCTAssertEqual(StylingSectionStateCodec.decode("unknown"), Set([.format]))
     }
 }

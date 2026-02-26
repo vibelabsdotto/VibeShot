@@ -44,6 +44,8 @@ struct StyleDetailBar: View {
     @ViewBuilder
     private var detailContent: some View {
         switch selectedSection {
+        case .format:
+            formatRow
         case .background:
             compactBackgroundStrip
         case .corners:
@@ -57,6 +59,13 @@ struct StyleDetailBar: View {
         case .frame:
             frameRow
         }
+    }
+
+    private var formatRow: some View {
+        AspectRatioPicker(selectedAspectRatio: Binding(
+            get: { viewModel.document?.styling.aspectRatio },
+            set: { viewModel.updateAspectRatio($0) }
+        ))
     }
 
     private var compactBackgroundStrip: some View {
@@ -239,6 +248,6 @@ struct StyleDetailBar: View {
 }
 
 #Preview {
-    StyleDetailBar(viewModel: EditorViewModel(), selectedSection: .background)
+    StyleDetailBar(viewModel: EditorViewModel(), selectedSection: .format)
         .padding()
 }

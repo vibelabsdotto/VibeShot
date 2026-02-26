@@ -70,14 +70,8 @@ public struct ScreenshotCanvas: View {
                 canvasGesture(containerSize: containerSize)
             )
             .simultaneousGesture(magnificationGesture)
-            .onChange(of: viewModel.document?.id) { _, _ in
-                scale = 1
-                offset = .zero
-                accumulatedOffset = .zero
-                drawingStartCanvas = nil
-                currentDrawingEndCanvas = nil
-                currentDrawingRectCanvas = nil
-                currentFreehandPointsCanvas = []
+            .onChange(of: CanvasAutoFitPolicy.triggerKey(for: viewModel.document)) { _, _ in
+                resetViewportState()
             }
         }
     }
@@ -501,6 +495,16 @@ public struct ScreenshotCanvas: View {
 
     private func isDirectionalTool(_ tool: AnnotationType) -> Bool {
         tool == .line || tool == .arrow
+    }
+
+    private func resetViewportState() {
+        scale = 1
+        offset = .zero
+        accumulatedOffset = .zero
+        drawingStartCanvas = nil
+        currentDrawingEndCanvas = nil
+        currentDrawingRectCanvas = nil
+        currentFreehandPointsCanvas = []
     }
 
     // MARK: - Empty State

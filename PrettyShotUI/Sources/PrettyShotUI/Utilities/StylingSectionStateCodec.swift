@@ -17,6 +17,6 @@ enum StylingSectionStateCodec {
                 .compactMap { StylingSection(rawValue: String($0)) }
         )
 
-        return decoded.isEmpty ? [.background] : decoded
+        return decoded.isEmpty ? [.format] : decoded
     }
 }

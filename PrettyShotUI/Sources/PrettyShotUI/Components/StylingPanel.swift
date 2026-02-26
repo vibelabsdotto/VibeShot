@@ -4,7 +4,7 @@ import PrettyShotCore
 /// Panel for adjusting screenshot styling options
 public struct StylingPanel: View {
     @Bindable var viewModel: EditorViewModel
-    @State private var localExpandedSections: Set<StylingSection> = [.background]
+    @State private var localExpandedSections: Set<StylingSection> = [.format]
     private var expandedSectionsBinding: Binding<Set<StylingSection>>?
 
     public init(viewModel: EditorViewModel) {
@@ -23,6 +23,22 @@ public struct StylingPanel: View {
     public var body: some View {
         ScrollView {
             VStack(spacing: Theme.Dimensions.spacing) {
+                // Format Section
+                CollapsibleSection(
+                    title: "Format",
+                    icon: "aspectratio",
+                    isExpanded: expandedSections.contains(.format)
+                ) {
+                    toggleSection(.format)
+                } content: {
+                    if let document = viewModel.document {
+                        AspectRatioPicker(selectedAspectRatio: Binding(
+                            get: { document.styling.aspectRatio },
+                            set: { viewModel.updateAspectRatio($0) }
+                        ))
+                    }
+                }
+
                 // Background Section
                 CollapsibleSection(
                     title: "Background",
@@ -128,6 +144,7 @@ public struct StylingPanel: View {
 // MARK: - Styling Sections
 
 enum StylingSection: String, CaseIterable {
+    case format
     case background
     case corners
     case border

@@ -57,6 +57,6 @@ struct EditorControlDeck: View {
     EditorControlDeck(
         viewModel: EditorViewModel(),
         mode: .constant(.settings),
-        selectedStyleSection: .constant(.background)
+        selectedStyleSection: .constant(.format)
     )
 }
