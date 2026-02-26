@@ -116,9 +116,20 @@ struct PrettyShotMacApp: App {
                 .preferredColorScheme(.dark)
                 .tint(.accentColor)
         }
-        .windowStyle(.hiddenTitleBar)
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
+            CommandGroup(replacing: .undoRedo) {
+                Button("Undo") {
+                    NotificationCenter.default.post(name: .undoInEditor, object: nil)
+                }
+                .keyboardShortcut("z", modifiers: .command)
+
+                Button("Redo") {
+                    NotificationCenter.default.post(name: .redoInEditor, object: nil)
+                }
+                .keyboardShortcut("y", modifiers: .command)
+            }
+
             CommandGroup(replacing: .newItem) {
                 Button("Open Image...") {
                     openImagePanel()
@@ -134,10 +145,10 @@ struct PrettyShotMacApp: App {
             CommandGroup(after: .newItem) {
                 Divider()
 
-                Button("Export...") {
+                Button("Save...") {
                     NotificationCenter.default.post(name: .showExportSheet, object: nil)
                 }
-                .keyboardShortcut("e", modifiers: .command)
+                .keyboardShortcut("s", modifiers: .command)
             }
         }
 
@@ -249,6 +260,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 extension Notification.Name {
     static let loadImage = Notification.Name("loadImage")
     static let showExportSheet = Notification.Name("showExportSheet")
+    static let undoInEditor = Notification.Name("undoInEditor")
+    static let redoInEditor = Notification.Name("redoInEditor")
 }
 
 // MARK: - Keyboard Shortcuts
