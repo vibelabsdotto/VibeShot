@@ -18,9 +18,7 @@ public struct EditorScreen: View {
     @State private var selectedStyleSection: EditorStyleSection = EditorControlState.defaultStyleSection
 
     #if os(iOS)
-    @State private var showGalleryStart = true
-    @State private var showingGallerySheet = false
-    @State private var showingShareActionMenu = false
+    @State private var flowState = EditorFlowState()
     @State private var editorAlert: EditorAlert?
     #endif
 
@@ -57,10 +55,6 @@ public struct EditorScreen: View {
     #if os(macOS)
     private var macOSLayout: some View {
         VStack(spacing: 0) {
-            macOSToolbar
-
-            Divider()
-
             ScreenshotCanvas(viewModel: viewModel)
                 .onDrop(of: [.image, .fileURL], isTargeted: $dropTargeted) { providers in
                     handleDrop(providers: providers)
@@ -82,6 +76,9 @@ public struct EditorScreen: View {
         .frame(minWidth: 900, minHeight: 650)
         .background(Theme.Colors.background.ignoresSafeArea())
         .tint(.accentColor)
+        .toolbar {
+            macOSWindowToolbar
+        }
         .sheet(isPresented: $showingExportSheet) {
             ExportSheet(viewModel: viewModel)
                 .preferredColorScheme(.dark)
@@ -123,108 +120,63 @@ public struct EditorScreen: View {
             }
         }
 
-        notificationObservers = [loadObserver, exportObserver]
-    }
-
-    private var macOSToolbar: some View {
-        ViewThatFits(in: .horizontal) {
-            WrappingToolbarLayout(
-                horizontalSpacing: Theme.Dimensions.spacing,
-                verticalSpacing: Theme.Dimensions.smallSpacing
-            ) {
-                macOSUndoRedoGroup
-                macOSExportGroup
-            }
-
-            ScrollView(.horizontal, showsIndicators: true) {
-                HStack(spacing: Theme.Dimensions.spacing) {
-                    macOSUndoRedoGroup
-                    macOSExportGroup
+        let undoObserver = NotificationCenter.default.addObserver(
+            forName: Notification.Name("undoInEditor"),
+            object: nil,
+            queue: .main
+        ) { _ in
+            Task { @MainActor in
+                if viewModel.canUndo {
+                    viewModel.undo()
                 }
-                .fixedSize(horizontal: true, vertical: false)
             }
         }
-        .padding(.horizontal, Theme.Dimensions.padding)
-        .padding(.vertical, Theme.Dimensions.smallPadding)
-        .background {
-            RoundedRectangle(cornerRadius: Theme.Dimensions.panelCornerRadius, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: Theme.Dimensions.panelCornerRadius, style: .continuous)
-                        .stroke(.white.opacity(0.22), lineWidth: 1)
+
+        let redoObserver = NotificationCenter.default.addObserver(
+            forName: Notification.Name("redoInEditor"),
+            object: nil,
+            queue: .main
+        ) { _ in
+            Task { @MainActor in
+                if viewModel.canRedo {
+                    viewModel.redo()
                 }
-                .overlay {
-                    RoundedRectangle(cornerRadius: Theme.Dimensions.panelCornerRadius, style: .continuous)
-                        .stroke(Theme.Colors.border.opacity(0.35), lineWidth: 1)
-                }
+            }
         }
-        .padding(.horizontal, Theme.Dimensions.smallPadding)
-        .padding(.top, Theme.Dimensions.tinySpacing)
+
+        notificationObservers = [loadObserver, exportObserver, undoObserver, redoObserver]
     }
 
-    private var macOSUndoRedoGroup: some View {
-        HStack(spacing: Theme.Dimensions.smallSpacing) {
-            macOSGlassToolbarButton(systemName: "arrow.uturn.backward", helpText: "Undo") {
+    @ToolbarContentBuilder
+    private var macOSWindowToolbar: some ToolbarContent {
+        ToolbarItemGroup(placement: .primaryAction) {
+            Button {
                 viewModel.undo()
+            } label: {
+                Image(systemName: "arrow.uturn.backward")
             }
+            .controlSize(.small)
             .disabled(!viewModel.canUndo)
-            .keyboardShortcut("z", modifiers: .command)
+            .help("Undo")
 
-            macOSGlassToolbarButton(systemName: "arrow.uturn.forward", helpText: "Redo") {
+            Button {
                 viewModel.redo()
+            } label: {
+                Image(systemName: "arrow.uturn.forward")
             }
+            .controlSize(.small)
             .disabled(!viewModel.canRedo)
-            .keyboardShortcut("z", modifiers: [.command, .shift])
-        }
-        .padding(.horizontal, Theme.Dimensions.tinySpacing)
-        .padding(.vertical, Theme.Dimensions.tinySpacing)
-        .background {
-            RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius, style: .continuous)
-                .fill(.regularMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius, style: .continuous)
-                        .stroke(.white.opacity(0.18), lineWidth: 1)
-                }
-                .overlay {
-                    RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius, style: .continuous)
-                        .stroke(Theme.Colors.border.opacity(0.25), lineWidth: 1)
-                }
-        }
-    }
+            .help("Redo")
 
-    private var macOSExportGroup: some View {
-        macOSGlassToolbarButton(systemName: "square.and.arrow.up", helpText: "Export") {
-            showingExportSheet = true
+            Button {
+                showingExportSheet = true
+            } label: {
+                Image(systemName: "square.and.arrow.down")
+            }
+            .controlSize(.small)
+            .disabled(viewModel.document == nil)
+            .help("Save")
         }
-        .disabled(viewModel.document == nil)
-        .keyboardShortcut("e", modifiers: .command)
-    }
-
-    private func macOSGlassToolbarButton(
-        systemName: String,
-        helpText: String,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: 14, weight: .semibold))
-                .frame(width: 30, height: 30)
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(Theme.Colors.text)
-        .background {
-            RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius, style: .continuous)
-                .fill(.regularMaterial)
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius, style: .continuous)
-                .stroke(.white.opacity(0.2), lineWidth: 1)
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius, style: .continuous)
-                .stroke(Theme.Colors.border.opacity(0.25), lineWidth: 1)
-        }
-        .help(helpText)
     }
 
     private func setupKeyboardShortcuts() {
@@ -259,57 +211,17 @@ public struct EditorScreen: View {
     #if os(iOS)
     private var iOSLayout: some View {
         NavigationStack {
-            Group {
-                if shouldShowGalleryStart {
-                    startGalleryView
-                } else {
-                    iOSEditorLayout
-                }
-            }
+            startGalleryView
             .background(Theme.Colors.background)
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(isPresented: editorPresentationBinding) {
+                iOSEditorLayout
+            }
             .sheet(isPresented: $showingExportSheet) {
                 ExportSheet(viewModel: viewModel)
             }
             .sheet(isPresented: $showingExportDefaultsSheet) {
                 ExportDefaultsSettingsSheet()
-            }
-            .sheet(isPresented: $showingGallerySheet) {
-                NavigationStack {
-                    IOSGalleryStartView(
-                        onSelectImage: { image in
-                            Task { @MainActor in
-                                await viewModel.loadScreenshot(image)
-                                showGalleryStart = false
-                                showingGallerySheet = false
-                            }
-                        },
-                        onPermissionDenied: {
-                            editorAlert = .photoPermissionDenied
-                        },
-                        onOpenSettings: {
-                            openAppSettings()
-                        },
-                        onPasteFromClipboard: {
-                            Task { @MainActor in
-                                await pasteFromClipboard()
-                                if viewModel.document != nil {
-                                    showGalleryStart = false
-                                    showingGallerySheet = false
-                                }
-                            }
-                        }
-                    )
-                    .navigationTitle("Gallery")
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") {
-                                showingGallerySheet = false
-                            }
-                        }
-                    }
-                }
-                .preferredColorScheme(.dark)
             }
             .alert(item: $editorAlert) { alert in
                 switch alert {
@@ -331,13 +243,13 @@ public struct EditorScreen: View {
                 }
             }
             .onAppear {
-                if viewModel.document != nil {
-                    showGalleryStart = false
-                }
+                flowState.showEditorIfNeeded(hasDocument: viewModel.document != nil)
             }
             .onChange(of: viewModel.document?.id) { _, newValue in
                 if newValue != nil {
-                    showGalleryStart = false
+                    flowState.showEditorIfNeeded(hasDocument: true)
+                } else {
+                    flowState.showGallery()
                 }
             }
             .onChange(of: controlMode) { _, newMode in
@@ -351,8 +263,15 @@ public struct EditorScreen: View {
         }
     }
 
-    private var shouldShowGalleryStart: Bool {
-        showGalleryStart && viewModel.document == nil
+    private var editorPresentationBinding: Binding<Bool> {
+        Binding(
+            get: { flowState.isEditorPresented },
+            set: { isPresented in
+                if !isPresented {
+                    flowState.showGallery()
+                }
+            }
+        )
     }
 
     private var startGalleryView: some View {
@@ -360,7 +279,7 @@ public struct EditorScreen: View {
             onSelectImage: { image in
                 Task { @MainActor in
                     await viewModel.loadScreenshot(image)
-                    showGalleryStart = false
+                    flowState.showEditorIfNeeded(hasDocument: viewModel.document != nil)
                 }
             },
             onPermissionDenied: {
@@ -372,13 +291,17 @@ public struct EditorScreen: View {
             onPasteFromClipboard: {
                 Task { @MainActor in
                     await pasteFromClipboard()
-                    if viewModel.document != nil {
-                        showGalleryStart = false
-                    }
                 }
             }
         )
         .navigationTitle("Gallery")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Export Defaults") {
+                    showingExportDefaultsSheet = true
+                }
+            }
+        }
     }
 
     private var iOSEditorLayout: some View {
@@ -390,50 +313,50 @@ public struct EditorScreen: View {
                 editorControlDeckInset
             }
             .navigationTitle("PrettyShot")
+            .navigationBarBackButtonHidden(true)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    HStack {
-                        Button {
-                            viewModel.undo()
-                        } label: {
-                            Image(systemName: "arrow.uturn.backward")
-                        }
-                        .disabled(!viewModel.canUndo)
-                        .keyboardShortcut("z", modifiers: .command)
-
-                        Button {
-                            viewModel.redo()
-                        } label: {
-                            Image(systemName: "arrow.uturn.forward")
-                        }
-                        .disabled(!viewModel.canRedo)
-                        .keyboardShortcut("z", modifiers: [.command, .shift])
+                ToolbarItemGroup(placement: .topBarLeading) {
+                    Button {
+                        flowState.requestDiscardConfirmation()
+                    } label: {
+                        Image(systemName: "chevron.backward")
                     }
+
+                    Button {
+                        viewModel.undo()
+                    } label: {
+                        Image(systemName: "arrow.uturn.backward")
+                    }
+                    .disabled(!viewModel.canUndo)
+                    .keyboardShortcut("z", modifiers: .command)
+
+                    Button {
+                        viewModel.redo()
+                    } label: {
+                        Image(systemName: "arrow.uturn.forward")
+                    }
+                    .disabled(!viewModel.canRedo)
+                    .keyboardShortcut("z", modifiers: [.command, .shift])
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        showingShareActionMenu = true
+                        showingExportSheet = true
                     } label: {
                         Image(systemName: "square.and.arrow.up")
                     }
+                    .disabled(viewModel.document == nil)
                 }
             }
-            .confirmationDialog("Share", isPresented: $showingShareActionMenu, titleVisibility: .visible) {
-                Button("Share / Export") {
-                    showingExportSheet = true
+            .confirmationDialog("Discard changes?", isPresented: $flowState.isDiscardConfirmationPresented, titleVisibility: .visible) {
+                Button("Discard Changes", role: .destructive) {
+                    discardChangesAndReturnToGallery()
                 }
-                .disabled(viewModel.document == nil)
-
-                Button("Open Gallery") {
-                    showingGallerySheet = true
+                Button("Cancel", role: .cancel) {
+                    flowState.cancelDiscardConfirmation()
                 }
-
-                Button("Export Defaults") {
-                    showingExportDefaultsSheet = true
-                }
-
-                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("If you go back now, your current edits will be lost.")
             }
     }
 
@@ -451,6 +374,15 @@ public struct EditorScreen: View {
     private func openAppSettings() {
         guard let settingsURL = URL(string: UIApplication.openSettingsURLString) else { return }
         UIApplication.shared.open(settingsURL)
+    }
+
+    @MainActor
+    private func discardChangesAndReturnToGallery() {
+        viewModel.clearDocument()
+        controlMode = .settings
+        selectedStyleSection = EditorControlState.defaultStyleSection
+        showingExportSheet = false
+        flowState.confirmDiscard()
     }
 
     private enum EditorAlert: Identifiable {
@@ -521,7 +453,7 @@ public struct EditorScreen: View {
                     if let image = PlatformImage(data: data) {
                         await viewModel.loadScreenshot(image)
                         #if os(iOS)
-                        showGalleryStart = false
+                        flowState.showEditorIfNeeded(hasDocument: viewModel.document != nil)
                         #endif
                     }
                 }
@@ -540,7 +472,7 @@ public struct EditorScreen: View {
                        let image = PlatformImage(data: imageData) {
                         await viewModel.loadScreenshot(image)
                         #if os(iOS)
-                        showGalleryStart = false
+                        flowState.showEditorIfNeeded(hasDocument: viewModel.document != nil)
                         #endif
                     }
                 }
@@ -558,7 +490,7 @@ public struct EditorScreen: View {
         if let image = ImageUtilities.imageFromClipboard() {
             await viewModel.loadScreenshot(image)
             #if os(iOS)
-            showGalleryStart = false
+            flowState.showEditorIfNeeded(hasDocument: viewModel.document != nil)
             #endif
         }
     }
