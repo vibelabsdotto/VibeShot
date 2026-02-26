@@ -396,6 +396,7 @@ public struct EdgePadding: Sendable, Hashable {
 
 public enum AspectRatio: String, Sendable, Hashable, CaseIterable {
     case square = "1:1"
+    case portrait3x4 = "3:4"
     case portrait4x5 = "4:5"
     case landscape16x9 = "16:9"
     case portrait9x16 = "9:16"
@@ -405,7 +406,8 @@ public enum AspectRatio: String, Sendable, Hashable, CaseIterable {
     public var displayName: String {
         switch self {
         case .square: return "Square (1:1)"
-        case .portrait4x5: return "Portrait (4:5)"
+        case .portrait3x4: return "Portrait (3:4)"
+        case .portrait4x5: return "Insta Story (4:5)"
         case .landscape16x9: return "Landscape (16:9)"
         case .portrait9x16: return "Portrait (9:16)"
         case .landscape4x3: return "Landscape (4:3)"
@@ -413,9 +415,22 @@ public enum AspectRatio: String, Sendable, Hashable, CaseIterable {
         }
     }
 
+    public var shortLabel: String {
+        switch self {
+        case .square: return "1:1"
+        case .portrait3x4: return "3:4"
+        case .portrait4x5: return "4:5"
+        case .landscape16x9: return "16:9"
+        case .portrait9x16: return "Story"
+        case .landscape4x3: return "4:3"
+        case .original: return "Original"
+        }
+    }
+
     public var ratio: CGFloat? {
         switch self {
         case .square: return 1.0
+        case .portrait3x4: return 3.0 / 4.0
         case .portrait4x5: return 4.0 / 5.0
         case .landscape16x9: return 16.0 / 9.0
         case .portrait9x16: return 9.0 / 16.0
@@ -423,4 +438,13 @@ public enum AspectRatio: String, Sendable, Hashable, CaseIterable {
         case .original: return nil
         }
     }
+
+    public static let mobileEditorPresets: [AspectRatio] = [
+        .portrait4x5,
+        .portrait3x4,
+        .square,
+        .landscape4x3,
+        .landscape16x9,
+        .original
+    ]
 }

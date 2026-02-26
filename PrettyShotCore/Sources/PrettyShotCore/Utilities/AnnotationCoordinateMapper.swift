@@ -6,6 +6,17 @@ public enum AnnotationCoordinateMapper {
 
     /// Default inner inset used by `ScreenshotCanvas` for fit calculations.
     public static let defaultCanvasInset: CGFloat = 40
+    private static let ratioTolerance: CGFloat = 0.0001
+
+    public struct CanvasLayout: Sendable, Hashable {
+        public let canvasSize: CGSize
+        public let contentRect: CGRect
+
+        public init(canvasSize: CGSize, contentRect: CGRect) {
+            self.canvasSize = canvasSize
+            self.contentRect = contentRect
+        }
+    }
 
     /// Computes the fit scale used to display an image inside the canvas.
     public static func fitScale(
@@ -36,25 +47,79 @@ public enum AnnotationCoordinateMapper {
         return CGRect(x: originX, y: originY, width: displayWidth, height: displayHeight)
     }
 
+    /// Computes the final canvas size and content position for a rendered document.
+    /// All coordinates are in top-left origin, matching SwiftUI/image pixel coordinates.
+    public static func canvasLayout(
+        contentSize: CGSize,
+        styling: StylingOptions
+    ) -> CanvasLayout {
+        let baseCanvasSize = CGSize(
+            width: max(contentSize.width + styling.padding.leading + styling.padding.trailing, 1),
+            height: max(contentSize.height + styling.padding.top + styling.padding.bottom, 1)
+        )
+        let canvasSize = resolvedCanvasSize(baseCanvasSize: baseCanvasSize, aspectRatio: styling.aspectRatio)
+        let horizontalInset = max((canvasSize.width - baseCanvasSize.width) / 2, 0)
+        let verticalInset = max((canvasSize.height - baseCanvasSize.height) / 2, 0)
+
+        let contentRect = CGRect(
+            x: horizontalInset + styling.padding.leading,
+            y: verticalInset + styling.padding.top,
+            width: contentSize.width,
+            height: contentSize.height
+        )
+
+        return CanvasLayout(canvasSize: canvasSize, contentRect: contentRect)
+    }
+
+    /// Resolves a target canvas size for a given base size and optional aspect ratio.
+    public static func resolvedCanvasSize(
+        baseCanvasSize: CGSize,
+        aspectRatio: AspectRatio?
+    ) -> CGSize {
+        let baseWidth = max(baseCanvasSize.width, 1)
+        let baseHeight = max(baseCanvasSize.height, 1)
+        guard let targetRatio = aspectRatio?.ratio, targetRatio > 0 else {
+            return CGSize(width: ceil(baseWidth), height: ceil(baseHeight))
+        }
+
+        let currentRatio = baseWidth / baseHeight
+        if abs(currentRatio - targetRatio) <= ratioTolerance {
+            return CGSize(width: ceil(baseWidth), height: ceil(baseHeight))
+        }
+
+        if currentRatio > targetRatio {
+            // Too wide: expand height.
+            let expandedHeight = max(baseWidth / targetRatio, baseHeight)
+            return CGSize(width: ceil(baseWidth), height: ceil(expandedHeight))
+        }
+
+        // Too tall: expand width.
+        let expandedWidth = max(baseHeight * targetRatio, baseWidth)
+        return CGSize(width: ceil(expandedWidth), height: ceil(baseHeight))
+    }
+
     /// Returns the rect (in preview-image pixel coordinates) occupied by the original screenshot content.
     public static func originalImageRectInPreview(
         originalImageSize: CGSize,
         styling: StylingOptions
     ) -> CGRect {
-        var originX = styling.padding.leading
-        var originY = styling.padding.top
-        var width = originalImageSize.width
-        var height = originalImageSize.height
+        let contentSize: CGSize
+        let originalRectWithinContent: CGRect
 
         if let deviceFrame = styling.deviceFrame,
            let metadata = DeviceFrameService.metadata(for: deviceFrame.type) {
-            originX += metadata.screenRect.origin.x
-            originY += metadata.screenRect.origin.y
-            width = metadata.screenRect.width
-            height = metadata.screenRect.height
+            contentSize = metadata.frameSize
+            originalRectWithinContent = metadata.screenRect
+        } else {
+            contentSize = originalImageSize
+            originalRectWithinContent = CGRect(origin: .zero, size: originalImageSize)
         }
 
-        return CGRect(x: originX, y: originY, width: width, height: height)
+        let layout = canvasLayout(contentSize: contentSize, styling: styling)
+        return originalRectWithinContent.offsetBy(
+            dx: layout.contentRect.minX,
+            dy: layout.contentRect.minY
+        )
     }
 
     /// Converts a rect from canvas coordinates into original-image coordinates.

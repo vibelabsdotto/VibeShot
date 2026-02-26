@@ -607,13 +607,11 @@ public actor ImageProcessor {
         imageSize: CGSize,
         styling: StylingOptions
     ) throws -> PlatformImage {
-        let padding = styling.padding
         let shadow = styling.shadow
+        let layout = AnnotationCoordinateMapper.canvasLayout(contentSize: imageSize, styling: styling)
 
-        // Calculate final canvas size
-        let canvasWidth = imageSize.width + padding.leading + padding.trailing
-        let canvasHeight = imageSize.height + padding.top + padding.bottom
-
+        let canvasWidth = layout.canvasSize.width
+        let canvasHeight = layout.canvasSize.height
         let width = Int(canvasWidth)
         let height = Int(canvasHeight)
 
@@ -622,11 +620,12 @@ public actor ImageProcessor {
         }
 
         let canvasRect = CGRect(x: 0, y: 0, width: canvasWidth, height: canvasHeight)
+        let imageRectTopLeft = layout.contentRect
         let imageRect = CGRect(
-            x: padding.leading,
-            y: padding.bottom, // Note: Core Graphics uses bottom-left origin
-            width: imageSize.width,
-            height: imageSize.height
+            x: imageRectTopLeft.minX,
+            y: canvasHeight - imageRectTopLeft.minY - imageRectTopLeft.height,
+            width: imageRectTopLeft.width,
+            height: imageRectTopLeft.height
         )
 
         // Draw background

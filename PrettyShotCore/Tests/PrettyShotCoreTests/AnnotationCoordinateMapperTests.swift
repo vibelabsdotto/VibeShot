@@ -135,6 +135,24 @@ final class AnnotationCoordinateMapperTests: XCTestCase {
         XCTAssertEqual(rect.height, metadata.screenRect.height, accuracy: 0.001)
     }
 
+    func testOriginalRectInPreviewIncludesAspectRatioInsets() {
+        let originalImageSize = CGSize(width: 400, height: 300)
+        var styling = StylingOptions.default
+        styling.padding = EdgePadding(uniform: 20)
+        styling.aspectRatio = .square
+
+        let rect = AnnotationCoordinateMapper.originalImageRectInPreview(
+            originalImageSize: originalImageSize,
+            styling: styling
+        )
+
+        // Base canvas: 440x340. Square format expands to 440x440.
+        XCTAssertEqual(rect.origin.x, 20, accuracy: 0.001)
+        XCTAssertEqual(rect.origin.y, 70, accuracy: 0.001)
+        XCTAssertEqual(rect.width, 400, accuracy: 0.001)
+        XCTAssertEqual(rect.height, 300, accuracy: 0.001)
+    }
+
     func testPointRoundTripWithoutPaddingPanOrZoom() {
         let originalImageSize = CGSize(width: 1000, height: 500)
         let previewImageSize = originalImageSize

@@ -166,7 +166,16 @@ final class StylingOptionsTests: XCTestCase {
 
     func testAspectRatioValues() {
         XCTAssertEqual(AspectRatio.square.ratio, 1.0)
+        XCTAssertEqual(AspectRatio.portrait3x4.ratio, 3.0 / 4.0)
+        XCTAssertEqual(AspectRatio.portrait9x16.ratio, 9.0 / 16.0)
         XCTAssertNil(AspectRatio.original.ratio)
+    }
+
+    func testMobileEditorPresetsContainRequestedFormats() {
+        XCTAssertEqual(
+            AspectRatio.mobileEditorPresets,
+            [.portrait4x5, .portrait3x4, .square, .landscape4x3, .landscape16x9, .original]
+        )
     }
 
     func testDeviceFrameTypeCategories() {

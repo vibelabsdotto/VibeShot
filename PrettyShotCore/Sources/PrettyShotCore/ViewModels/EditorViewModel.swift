@@ -205,6 +205,15 @@ public final class EditorViewModel {
         schedulePreviewUpdate()
     }
 
+    public func updateAspectRatio(_ aspectRatio: AspectRatio?) {
+        guard let document else { return }
+
+        document.styling.aspectRatio = aspectRatio
+        let description = aspectRatio?.displayName ?? "Original"
+        recordState(description: "Change format to \(description)")
+        schedulePreviewUpdate()
+    }
+
     public func updateStrokeWidth(_ strokeWidth: CGFloat) {
         let clampedWidth = clampedStrokeWidth(strokeWidth)
         annotationProperties.strokeWidth = clampedWidth
