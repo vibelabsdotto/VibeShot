@@ -11,12 +11,13 @@ IOS_BUNDLE_ID := com.prettyshot.app
 
 MAC_SCHEME := PrettyShotMac
 MAC_APP_NAME := PrettyShotMac
+MAC_BUNDLE_ID := com.prettyshot.mac
+MAC_INSTALL_PATH := /Applications/$(MAC_APP_NAME).app
 
-SIMULATOR_NAME ?= iPhone 17 Pro
 DEVICE_ID ?=
 DEVELOPMENT_TEAM ?= ZY92V7S3F6
 
-.PHONY: bootstrap gen doctor test dev dev-mac dev-ios-sim dev-ios-device clean
+.PHONY: bootstrap gen doctor test dev dev-mac dev-ios-device clean
 
 bootstrap:
 	@command -v xcodebuild >/dev/null || { echo "error: xcodebuild not found"; exit 1; }
@@ -52,51 +53,16 @@ dev-mac: gen
 		echo "error: app not found at $$APP_PATH"; \
 		exit 1; \
 	fi; \
-	open "$$APP_PATH"
+	if pgrep -x "$(MAC_APP_NAME)" >/dev/null 2>&1; then \
+		osascript -e 'tell application id "$(MAC_BUNDLE_ID)" to quit' >/dev/null 2>&1 || true; \
+		pkill -x "$(MAC_APP_NAME)" >/dev/null 2>&1 || true; \
+		sleep 0.5; \
+	fi; \
+	rm -rf "$(MAC_INSTALL_PATH)"; \
+	ditto "$$APP_PATH" "$(MAC_INSTALL_PATH)"; \
+	open "$(MAC_INSTALL_PATH)"
 
 dev: dev-ios-device
-
-dev-ios-sim: gen
-	@set -e; \
-	SIM_ID="$$(xcrun simctl list devices available | awk -v name="$(SIMULATOR_NAME)" '\
-		$$0 ~ name { \
-			n = split($$0, parts, "[()]"); \
-			for (i = 1; i <= n; i++) { \
-				if (parts[i] ~ /^[0-9A-F-]+$$/ && length(parts[i]) >= 30) { \
-					print parts[i]; \
-					exit; \
-				} \
-			} \
-		} \
-	')"; \
-	if [[ -z "$$SIM_ID" ]]; then \
-		SIM_ID="$$(xcrun simctl list devices available | awk '\
-			/iPhone/ { \
-				n = split($$0, parts, "[()]"); \
-				for (i = 1; i <= n; i++) { \
-					if (parts[i] ~ /^[0-9A-F-]+$$/ && length(parts[i]) >= 30) { \
-						print parts[i]; \
-						exit; \
-					} \
-				} \
-			} \
-		')"; \
-	fi; \
-	if [[ -z "$$SIM_ID" ]]; then \
-		echo "error: no available iPhone simulator found"; \
-		exit 1; \
-	fi; \
-	echo "Using simulator $$SIM_ID"; \
-	xcrun simctl boot "$$SIM_ID" >/dev/null 2>&1 || true; \
-	open -a Simulator --args -CurrentDeviceUDID "$$SIM_ID"; \
-	xcodebuild -project "$(PROJECT_FILE)" -scheme "$(IOS_SCHEME)" -configuration "$(CONFIGURATION)" -destination "id=$$SIM_ID" -derivedDataPath "$(DERIVED_DATA_PATH)" build; \
-	APP_PATH="$(DERIVED_DATA_PATH)/Build/Products/$(CONFIGURATION)-iphonesimulator/$(IOS_APP_NAME).app"; \
-	if [[ ! -d "$$APP_PATH" ]]; then \
-		echo "error: app not found at $$APP_PATH"; \
-		exit 1; \
-	fi; \
-	xcrun simctl install "$$SIM_ID" "$$APP_PATH"; \
-	xcrun simctl launch "$$SIM_ID" "$(IOS_BUNDLE_ID)"
 
 dev-ios-device: gen
 	@set -e; \

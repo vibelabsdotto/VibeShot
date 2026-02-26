@@ -24,9 +24,8 @@ This file defines mandatory working rules for human and AI agents in this reposi
 2. `make gen`
 3. `make test`
 4. `make dev-mac`
-5. `make dev-ios-sim`
-6. `make dev-ios-device`
-7. `make doctor`
+5. `make dev-ios-device`
+6. `make doctor`
 - `swift test` is the required fast gate for core correctness and must stay green.
 
 ## 3) Editing And Git Rules
