@@ -8,11 +8,12 @@ struct StyleDetailBar: View {
     private let compactBackgrounds: [CanvasBackground] = [
         .solidColor(.white),
         .solidColor(.black),
-        .solidColor(.blue),
-        .solidColor(.green),
         .gradient(.oceanBlue),
-        .gradient(.forest),
         .gradient(.sunset),
+        .gradient(.cottonCandy),
+        .gradient(.blossom),
+        .gradient(.slate),
+        .gradient(.electric),
         .transparent
     ]
 
@@ -44,6 +45,8 @@ struct StyleDetailBar: View {
     @ViewBuilder
     private var detailContent: some View {
         switch selectedSection {
+        case .presets:
+            presetsRow
         case .format:
             formatRow
         case .background:
@@ -59,6 +62,45 @@ struct StyleDetailBar: View {
         case .frame:
             frameRow
         }
+    }
+
+    private var presetsRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Theme.Dimensions.smallSpacing) {
+                ForEach(StylePreset.presets) { preset in
+                    Button {
+                        viewModel.applyStylePreset(preset)
+                    } label: {
+                        VStack(spacing: 4) {
+                            compactBackgroundTile(preset.background)
+                                .frame(width: 44, height: 44)
+                                .overlay {
+                                    if let frame = preset.deviceFrame {
+                                        Image(systemName: frame.type == .phone ? "iphone" : "macbook")
+                                            .font(.system(size: 14, weight: .semibold))
+                                            .foregroundStyle(.white)
+                                            .shadow(radius: 2)
+                                    }
+                                }
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .stroke(
+                                            isPresetSelected(preset) ? Theme.Colors.accent : Theme.Colors.border,
+                                            lineWidth: isPresetSelected(preset) ? 2 : 1
+                                        )
+                                )
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func isPresetSelected(_ preset: StylePreset) -> Bool {
+        guard let doc = viewModel.document else { return false }
+        return doc.styling.background == preset.background && doc.styling.deviceFrame == preset.deviceFrame
     }
 
     private var formatRow: some View {
@@ -203,28 +245,19 @@ struct StyleDetailBar: View {
                 viewModel.updateDeviceFrame(nil)
             }
 
-            Menu {
-                ForEach(DeviceFrameType.allCases, id: \.self) { frameType in
-                    Button(frameType.displayName) {
-                        viewModel.updateDeviceFrame(DeviceFrame(type: frameType))
-                    }
-                }
-            } label: {
-                HStack(spacing: Theme.Dimensions.tinySpacing) {
-                    Image(systemName: "iphone")
-                    Text(viewModel.document?.styling.deviceFrame?.type.displayName ?? "Choose Frame")
-                        .lineLimit(1)
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 10, weight: .semibold))
-                }
-                .font(.caption)
-                .foregroundStyle(Theme.Colors.text)
-                .padding(.horizontal, Theme.Dimensions.smallSpacing + 2)
-                .padding(.vertical, Theme.Dimensions.tinySpacing + 3)
-                .background(Theme.Colors.tertiaryBackground)
-                .clipShape(RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius))
+            compactChip(
+                label: "Phone",
+                isSelected: viewModel.document?.styling.deviceFrame?.type == .phone
+            ) {
+                viewModel.updateDeviceFrame(DeviceFrame(type: .phone))
             }
-            .menuStyle(.button)
+
+            compactChip(
+                label: "Mac",
+                isSelected: viewModel.document?.styling.deviceFrame?.type == .mac
+            ) {
+                viewModel.updateDeviceFrame(DeviceFrame(type: .mac))
+            }
         }
     }
 

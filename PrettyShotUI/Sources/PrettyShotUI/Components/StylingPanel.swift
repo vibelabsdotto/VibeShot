@@ -4,7 +4,7 @@ import PrettyShotCore
 /// Panel for adjusting screenshot styling options
 public struct StylingPanel: View {
     @Bindable var viewModel: EditorViewModel
-    @State private var localExpandedSections: Set<StylingSection> = [.format]
+    @State private var localExpandedSections: Set<StylingSection> = [.style]
     private var expandedSectionsBinding: Binding<Set<StylingSection>>?
 
     public init(viewModel: EditorViewModel) {
@@ -23,6 +23,17 @@ public struct StylingPanel: View {
     public var body: some View {
         ScrollView {
             VStack(spacing: Theme.Dimensions.spacing) {
+                // Style Presets Section
+                CollapsibleSection(
+                    title: "Presets",
+                    icon: "sparkles",
+                    isExpanded: expandedSections.contains(.style)
+                ) {
+                    toggleSection(.style)
+                } content: {
+                    StylePresetPicker(viewModel: viewModel)
+                }
+
                 // Format Section
                 CollapsibleSection(
                     title: "Format",
@@ -144,6 +155,7 @@ public struct StylingPanel: View {
 // MARK: - Styling Sections
 
 enum StylingSection: String, CaseIterable {
+    case style
     case format
     case background
     case corners
@@ -339,27 +351,19 @@ struct PaddingSlider: View {
     }
 }
 
-// MARK: - Device Frame Picker
+// MARK: - Style Preset Picker
 
-struct DeviceFramePicker: View {
+struct StylePresetPicker: View {
     @Bindable var viewModel: EditorViewModel
-    @State private var selectedCategory: DeviceCategory = .phone
+    @State private var selectedCategory: StylePreset.Category = .noFrame
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Dimensions.smallSpacing) {
-            // No frame option
-            PresetButton(
-                label: "No Frame",
-                isSelected: viewModel.document?.styling.deviceFrame == nil
-            ) {
-                viewModel.updateDeviceFrame(nil)
-            }
-
             // Category tabs
             HStack(spacing: Theme.Dimensions.smallSpacing) {
-                ForEach([DeviceCategory.phone, .tablet, .mac], id: \.self) { category in
-                    CategoryTab(
-                        title: category.displayName,
+                ForEach(StylePreset.Category.allCases, id: \.self) { category in
+                    PresetButton(
+                        label: category.rawValue,
                         isSelected: selectedCategory == category
                     ) {
                         withAnimation(Theme.Animations.quick) {
@@ -369,54 +373,53 @@ struct DeviceFramePicker: View {
                 }
             }
 
-            // Device options
-            LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 100, maximum: 120))],
-                spacing: Theme.Dimensions.smallSpacing
-            ) {
-                ForEach(devicesForCategory, id: \.self) { deviceType in
-                    DeviceFrameButton(
-                        deviceType: deviceType,
-                        isSelected: viewModel.document?.styling.deviceFrame?.type == deviceType
-                    ) {
-                        viewModel.updateDeviceFrame(DeviceFrame(type: deviceType))
+            // Preset cards
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Theme.Dimensions.smallSpacing) {
+                    ForEach(StylePreset.presets(for: selectedCategory)) { preset in
+                        StylePresetCard(
+                            preset: preset,
+                            isSelected: isPresetSelected(preset)
+                        ) {
+                            viewModel.applyStylePreset(preset)
+                        }
                     }
                 }
             }
         }
     }
 
-    private var devicesForCategory: [DeviceFrameType] {
-        DeviceFrameType.allCases.filter { type in
-            switch selectedCategory {
-            case .phone: return type.isPhone
-            case .tablet: return type.isTablet
-            case .mac: return type.isMac
-            case .all: return true
-            }
-        }
+    private func isPresetSelected(_ preset: StylePreset) -> Bool {
+        guard let document = viewModel.document else { return false }
+        return document.styling.deviceFrame == preset.deviceFrame
+            && document.styling.background == preset.background
     }
 }
 
-// MARK: - Device Frame Button
+// MARK: - Style Preset Card
 
-struct DeviceFrameButton: View {
-    let deviceType: DeviceFrameType
+struct StylePresetCard: View {
+    let preset: StylePreset
     let isSelected: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 4) {
-                Image(systemName: deviceType.isPhone ? "iphone" : (deviceType.isTablet ? "ipad" : "laptopcomputer"))
-                    .font(.system(size: 24))
+                // Gradient thumbnail
+                gradientThumbnail
+                    .frame(width: 64, height: 48)
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                    .overlay(
+                        // Frame icon overlay
+                        frameIcon
+                    )
 
-                Text(deviceType.displayName)
+                Text(preset.name)
                     .font(.caption2)
                     .lineLimit(1)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Theme.Dimensions.smallSpacing)
+            .padding(Theme.Dimensions.tinySpacing)
             .background(
                 isSelected
                     ? Theme.Colors.accent.opacity(0.15)
@@ -430,6 +433,69 @@ struct DeviceFrameButton: View {
             )
         }
         .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var gradientThumbnail: some View {
+        switch preset.background {
+        case .gradient(let gradient):
+            LinearGradient(
+                colors: gradient.colors.map { $0.swiftUIColor },
+                startPoint: UnitPoint(x: gradient.startPoint.x, y: gradient.startPoint.y),
+                endPoint: UnitPoint(x: gradient.endPoint.x, y: gradient.endPoint.y)
+            )
+        case .solidColor(let color):
+            Rectangle().fill(color.swiftUIColor)
+        case .wallpaper(let type):
+            LinearGradient(
+                colors: type.legacyFallbackGradient.colors.map { $0.swiftUIColor },
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        case .transparent:
+            TransparencyPattern()
+        }
+    }
+
+    @ViewBuilder
+    private var frameIcon: some View {
+        if let frame = preset.deviceFrame {
+            Image(systemName: frame.type == .phone ? "iphone" : "macwindow")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.5), radius: 2, x: 0, y: 1)
+        }
+    }
+}
+
+// MARK: - Device Frame Picker
+
+struct DeviceFramePicker: View {
+    @Bindable var viewModel: EditorViewModel
+
+    var body: some View {
+        HStack(spacing: Theme.Dimensions.smallSpacing) {
+            PresetButton(
+                label: "No Frame",
+                isSelected: viewModel.document?.styling.deviceFrame == nil
+            ) {
+                viewModel.updateDeviceFrame(nil)
+            }
+
+            PresetButton(
+                label: "Phone",
+                isSelected: viewModel.document?.styling.deviceFrame?.type == .phone
+            ) {
+                viewModel.updateDeviceFrame(DeviceFrame(type: .phone))
+            }
+
+            PresetButton(
+                label: "Mac",
+                isSelected: viewModel.document?.styling.deviceFrame?.type == .mac
+            ) {
+                viewModel.updateDeviceFrame(DeviceFrame(type: .mac))
+            }
+        }
     }
 }
 
