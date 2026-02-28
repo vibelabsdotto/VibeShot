@@ -196,6 +196,16 @@ public final class EditorViewModel {
         schedulePreviewUpdate()
     }
 
+    /// Applies a style preset (sets device frame + background at once)
+    public func applyStylePreset(_ preset: StylePreset) {
+        guard let document else { return }
+
+        document.styling.deviceFrame = preset.deviceFrame
+        document.styling.background = preset.background
+        recordState(description: "Apply \(preset.name)")
+        schedulePreviewUpdate()
+    }
+
     public func updatePadding(_ padding: EdgePadding) {
         defaultsStore.savePadding(padding)
         guard let document else { return }
