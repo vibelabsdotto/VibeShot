@@ -631,7 +631,7 @@ public actor ImageProcessor {
         // Draw background
         drawBackground(styling.background, in: context, rect: canvasRect)
 
-        // Draw shadow if needed
+        // Draw the image (with shadow if needed)
         if shadow.radius > 0 {
             context.saveGState()
             context.setShadow(
@@ -639,28 +639,11 @@ public actor ImageProcessor {
                 blur: shadow.radius,
                 color: cgColor(from: shadow.color).copy(alpha: shadow.opacity)
             )
-            context.setFillColor(CGColor(gray: 1, alpha: 1))
-
-            // Draw a shape for the shadow to cast from
-            // Use rounded rect if corner radius is applied to match the image shape
-            let cornerRadius = styling.cornerRadius
-            if cornerRadius > 0 {
-                let shadowPath = CGPath(
-                    roundedRect: imageRect,
-                    cornerWidth: cornerRadius,
-                    cornerHeight: cornerRadius,
-                    transform: nil
-                )
-                context.addPath(shadowPath)
-                context.fillPath()
-            } else {
-                context.fill(imageRect)
-            }
+            context.draw(image, in: imageRect)
             context.restoreGState()
+        } else {
+            context.draw(image, in: imageRect)
         }
-
-        // Draw the image
-        context.draw(image, in: imageRect)
 
         guard let result = context.makeImage() else {
             throw ProcessingError.compositionFailed
