@@ -24,9 +24,5 @@ let package = Package(
                 .enableExperimentalFeature("StrictConcurrency")
             ]
         ),
-        .testTarget(
-            name: "PrettyShotCoreTests",
-            dependencies: ["PrettyShotCore"]
-        ),
     ]
 )

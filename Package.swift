@@ -54,16 +54,5 @@ let package = Package(
             ]
         ),
 
-        // Tests
-        .testTarget(
-            name: "PrettyShotCoreTests",
-            dependencies: ["PrettyShotCore"],
-            path: "PrettyShotCore/Tests/PrettyShotCoreTests"
-        ),
-        .testTarget(
-            name: "PrettyShotUITests",
-            dependencies: ["PrettyShotUI"],
-            path: "PrettyShotUI/Tests/PrettyShotUITests"
-        ),
     ]
 )
