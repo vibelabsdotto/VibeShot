@@ -355,7 +355,7 @@ struct PaddingSlider: View {
 
 struct StylePresetPicker: View {
     @Bindable var viewModel: EditorViewModel
-    @State private var selectedCategory: StylePreset.Category = .noFrame
+    @State private var selectedCategory: StylePreset.Category = .phone
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Dimensions.smallSpacing) {
@@ -391,8 +391,10 @@ struct StylePresetPicker: View {
 
     private func isPresetSelected(_ preset: StylePreset) -> Bool {
         guard let document = viewModel.document else { return false }
-        return document.styling.deviceFrame == preset.deviceFrame
-            && document.styling.background == preset.background
+        let frameMatch = document.styling.deviceFrame == preset.deviceFrame
+        let bgMatch = document.styling.background == preset.background
+        let ratioMatch = preset.aspectRatio == nil || document.styling.aspectRatio == preset.aspectRatio
+        return frameMatch && bgMatch && ratioMatch
     }
 }
 
@@ -410,10 +412,12 @@ struct StylePresetCard: View {
                 gradientThumbnail
                     .frame(width: 64, height: 48)
                     .clipShape(RoundedRectangle(cornerRadius: 6))
-                    .overlay(
-                        // Frame icon overlay
+                    .overlay {
                         frameIcon
-                    )
+                    }
+                    .overlay(alignment: .bottomTrailing) {
+                        aspectRatioBadge
+                    }
 
                 Text(preset.name)
                     .font(.caption2)
@@ -464,6 +468,20 @@ struct StylePresetCard: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.5), radius: 2, x: 0, y: 1)
+        }
+    }
+
+    @ViewBuilder
+    private var aspectRatioBadge: some View {
+        if let ratio = preset.aspectRatio {
+            Text(ratio.shortLabel)
+                .font(.system(size: 8, weight: .bold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 3)
+                .padding(.vertical, 1)
+                .background(.black.opacity(0.55))
+                .clipShape(RoundedRectangle(cornerRadius: 3))
+                .padding(2)
         }
     }
 }

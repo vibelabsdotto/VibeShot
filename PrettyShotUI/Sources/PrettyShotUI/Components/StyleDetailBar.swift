@@ -10,10 +10,16 @@ struct StyleDetailBar: View {
         .solidColor(.black),
         .gradient(.oceanBlue),
         .gradient(.sunset),
+        .gradient(.galaxy),
         .gradient(.cottonCandy),
         .gradient(.blossom),
         .gradient(.slate),
         .gradient(.electric),
+        .gradient(.cyberPunk),
+        .gradient(.twilight),
+        .gradient(.rainbow),
+        .gradient(.charcoal),
+        .gradient(.chrome),
         .transparent
     ]
 
@@ -82,6 +88,18 @@ struct StyleDetailBar: View {
                                             .shadow(radius: 2)
                                     }
                                 }
+                                .overlay(alignment: .bottomTrailing) {
+                                    if let ratio = preset.aspectRatio {
+                                        Text(ratio.shortLabel)
+                                            .font(.system(size: 7, weight: .bold))
+                                            .foregroundStyle(.white)
+                                            .padding(.horizontal, 2)
+                                            .padding(.vertical, 1)
+                                            .background(.black.opacity(0.55))
+                                            .clipShape(RoundedRectangle(cornerRadius: 2))
+                                            .padding(2)
+                                    }
+                                }
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 8)
@@ -100,7 +118,9 @@ struct StyleDetailBar: View {
 
     private func isPresetSelected(_ preset: StylePreset) -> Bool {
         guard let doc = viewModel.document else { return false }
-        return doc.styling.background == preset.background && doc.styling.deviceFrame == preset.deviceFrame
+        let frameMatch = doc.styling.background == preset.background && doc.styling.deviceFrame == preset.deviceFrame
+        let ratioMatch = preset.aspectRatio == nil || doc.styling.aspectRatio == preset.aspectRatio
+        return frameMatch && ratioMatch
     }
 
     private var formatRow: some View {

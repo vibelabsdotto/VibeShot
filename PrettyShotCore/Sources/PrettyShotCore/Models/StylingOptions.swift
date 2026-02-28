@@ -39,24 +39,12 @@ public enum CanvasBackground: Sendable, Hashable {
     case wallpaper(WallpaperType)
     case transparent
 
-    public static let presets: [CanvasBackground] = [
-        .solidColor(.white),
-        .solidColor(.black),
-        .gradient(.oceanBlue),
-        .gradient(.sunset),
-        .gradient(.forest),
-        .gradient(.aurora),
-        .gradient(.ember),
-        .gradient(.galaxy),
-        .gradient(.midnightBlue),
-        .gradient(.cottonCandy),
-        .gradient(.blossom),
-        .gradient(.slate),
-        .gradient(.electric),
-        .gradient(.mint),
-        .gradient(.goldenHour),
-        .transparent
-    ]
+    public static let presets: [CanvasBackground] = {
+        var result: [CanvasBackground] = [.solidColor(.white), .solidColor(.black)]
+        result += GradientStyle.presets.map { .gradient($0) }
+        result.append(.transparent)
+        return result
+    }()
 }
 
 public struct GradientStyle: Sendable, Hashable {
@@ -454,6 +442,216 @@ public struct GradientStyle: Sendable, Hashable {
         name: "Serenity"
     )
 
+    // MARK: - Pastel Gradients
+
+    public static let cloudNine = GradientStyle(
+        colors: [
+            AnnotationColor(red: 0.96, green: 0.96, blue: 1.00),
+            AnnotationColor(red: 0.85, green: 0.90, blue: 0.98),
+            AnnotationColor(red: 0.75, green: 0.85, blue: 0.97)
+        ],
+        startPoint: CGPoint(x: 0.50, y: 0.00),
+        endPoint: CGPoint(x: 0.50, y: 1.00),
+        name: "Cloud Nine"
+    )
+
+    public static let bubblegum = GradientStyle(
+        colors: [
+            AnnotationColor(red: 1.00, green: 0.70, blue: 0.85),
+            AnnotationColor(red: 0.95, green: 0.50, blue: 0.75),
+            AnnotationColor(red: 0.90, green: 0.35, blue: 0.65)
+        ],
+        startPoint: CGPoint(x: 0.00, y: 0.00),
+        endPoint: CGPoint(x: 1.00, y: 1.00),
+        name: "Bubblegum"
+    )
+
+    public static let pistachio = GradientStyle(
+        colors: [
+            AnnotationColor(red: 0.80, green: 0.94, blue: 0.75),
+            AnnotationColor(red: 0.65, green: 0.88, blue: 0.62),
+            AnnotationColor(red: 0.50, green: 0.80, blue: 0.55)
+        ],
+        startPoint: CGPoint(x: 0.00, y: 0.20),
+        endPoint: CGPoint(x: 1.00, y: 0.80),
+        name: "Pistachio"
+    )
+
+    // MARK: - Neon/Cyberpunk Gradients
+
+    public static let cyberPunk = GradientStyle(
+        colors: [
+            AnnotationColor(red: 1.00, green: 0.00, blue: 0.60),
+            AnnotationColor(red: 0.70, green: 0.00, blue: 0.90),
+            AnnotationColor(red: 0.20, green: 0.00, blue: 1.00),
+            AnnotationColor(red: 0.00, green: 0.80, blue: 1.00)
+        ],
+        startPoint: CGPoint(x: 0.00, y: 0.00),
+        endPoint: CGPoint(x: 1.00, y: 1.00),
+        name: "Cyberpunk"
+    )
+
+    public static let toxicGreen = GradientStyle(
+        colors: [
+            AnnotationColor(red: 0.20, green: 1.00, blue: 0.30),
+            AnnotationColor(red: 0.00, green: 0.85, blue: 0.50),
+            AnnotationColor(red: 0.00, green: 0.55, blue: 0.45),
+            AnnotationColor(red: 0.00, green: 0.30, blue: 0.35)
+        ],
+        startPoint: CGPoint(x: 0.10, y: 0.00),
+        endPoint: CGPoint(x: 0.90, y: 1.00),
+        name: "Toxic Green"
+    )
+
+    public static let neonNight = GradientStyle(
+        colors: [
+            AnnotationColor(red: 0.05, green: 0.02, blue: 0.15),
+            AnnotationColor(red: 0.20, green: 0.05, blue: 0.40),
+            AnnotationColor(red: 0.50, green: 0.10, blue: 0.60),
+            AnnotationColor(red: 0.80, green: 0.15, blue: 0.50)
+        ],
+        startPoint: CGPoint(x: 0.00, y: 1.00),
+        endPoint: CGPoint(x: 1.00, y: 0.00),
+        name: "Neon Night"
+    )
+
+    // MARK: - Nature Gradients
+
+    public static let springMeadow = GradientStyle(
+        colors: [
+            AnnotationColor(red: 0.55, green: 0.92, blue: 0.35),
+            AnnotationColor(red: 0.75, green: 0.95, blue: 0.45),
+            AnnotationColor(red: 0.95, green: 0.95, blue: 0.55)
+        ],
+        startPoint: CGPoint(x: 0.00, y: 1.00),
+        endPoint: CGPoint(x: 1.00, y: 0.00),
+        name: "Spring Meadow"
+    )
+
+    public static let autumnLeaves = GradientStyle(
+        colors: [
+            AnnotationColor(red: 0.85, green: 0.30, blue: 0.10),
+            AnnotationColor(red: 0.92, green: 0.50, blue: 0.15),
+            AnnotationColor(red: 0.75, green: 0.25, blue: 0.12),
+            AnnotationColor(red: 0.50, green: 0.15, blue: 0.08)
+        ],
+        startPoint: CGPoint(x: 0.00, y: 0.00),
+        endPoint: CGPoint(x: 1.00, y: 1.00),
+        name: "Autumn Leaves"
+    )
+
+    public static let lagoon = GradientStyle(
+        colors: [
+            AnnotationColor(red: 0.10, green: 0.85, blue: 0.80),
+            AnnotationColor(red: 0.05, green: 0.65, blue: 0.75),
+            AnnotationColor(red: 0.02, green: 0.45, blue: 0.60)
+        ],
+        startPoint: CGPoint(x: 0.50, y: 0.00),
+        endPoint: CGPoint(x: 0.50, y: 1.00),
+        name: "Lagoon"
+    )
+
+    // MARK: - Metallic Gradients
+
+    public static let chrome = GradientStyle(
+        colors: [
+            AnnotationColor(red: 0.75, green: 0.77, blue: 0.80),
+            AnnotationColor(red: 0.90, green: 0.91, blue: 0.92),
+            AnnotationColor(red: 0.60, green: 0.62, blue: 0.66),
+            AnnotationColor(red: 0.85, green: 0.86, blue: 0.88)
+        ],
+        startPoint: CGPoint(x: 0.00, y: 0.00),
+        endPoint: CGPoint(x: 1.00, y: 1.00),
+        name: "Chrome"
+    )
+
+    public static let bronze = GradientStyle(
+        colors: [
+            AnnotationColor(red: 0.80, green: 0.58, blue: 0.35),
+            AnnotationColor(red: 0.70, green: 0.45, blue: 0.25),
+            AnnotationColor(red: 0.85, green: 0.65, blue: 0.42)
+        ],
+        startPoint: CGPoint(x: 0.50, y: 0.00),
+        endPoint: CGPoint(x: 0.50, y: 1.00),
+        name: "Bronze"
+    )
+
+    // MARK: - Dark Gradients
+
+    public static let charcoal = GradientStyle(
+        colors: [
+            AnnotationColor(red: 0.12, green: 0.12, blue: 0.14),
+            AnnotationColor(red: 0.20, green: 0.20, blue: 0.22),
+            AnnotationColor(red: 0.08, green: 0.08, blue: 0.10)
+        ],
+        startPoint: CGPoint(x: 0.00, y: 0.00),
+        endPoint: CGPoint(x: 1.00, y: 1.00),
+        name: "Charcoal"
+    )
+
+    public static let stormCloud = GradientStyle(
+        colors: [
+            AnnotationColor(red: 0.18, green: 0.22, blue: 0.30),
+            AnnotationColor(red: 0.30, green: 0.35, blue: 0.45),
+            AnnotationColor(red: 0.12, green: 0.15, blue: 0.22)
+        ],
+        startPoint: CGPoint(x: 0.00, y: 0.30),
+        endPoint: CGPoint(x: 1.00, y: 0.70),
+        name: "Storm Cloud"
+    )
+
+    // MARK: - Multi-Color Gradients
+
+    public static let rainbow = GradientStyle(
+        colors: [
+            AnnotationColor(red: 1.00, green: 0.20, blue: 0.20),
+            AnnotationColor(red: 1.00, green: 0.65, blue: 0.15),
+            AnnotationColor(red: 1.00, green: 0.95, blue: 0.20),
+            AnnotationColor(red: 0.20, green: 0.85, blue: 0.40),
+            AnnotationColor(red: 0.15, green: 0.55, blue: 1.00),
+            AnnotationColor(red: 0.55, green: 0.20, blue: 0.90)
+        ],
+        startPoint: CGPoint(x: 0.00, y: 0.50),
+        endPoint: CGPoint(x: 1.00, y: 0.50),
+        name: "Rainbow"
+    )
+
+    public static let prism = GradientStyle(
+        colors: [
+            AnnotationColor(red: 0.95, green: 0.75, blue: 0.80),
+            AnnotationColor(red: 0.80, green: 0.80, blue: 0.95),
+            AnnotationColor(red: 0.70, green: 0.92, blue: 0.90),
+            AnnotationColor(red: 0.90, green: 0.95, blue: 0.70)
+        ],
+        startPoint: CGPoint(x: 0.00, y: 0.00),
+        endPoint: CGPoint(x: 1.00, y: 1.00),
+        name: "Prism"
+    )
+
+    public static let twilight = GradientStyle(
+        colors: [
+            AnnotationColor(red: 0.08, green: 0.08, blue: 0.25),
+            AnnotationColor(red: 0.20, green: 0.15, blue: 0.45),
+            AnnotationColor(red: 0.55, green: 0.25, blue: 0.50),
+            AnnotationColor(red: 0.90, green: 0.45, blue: 0.45),
+            AnnotationColor(red: 1.00, green: 0.70, blue: 0.50)
+        ],
+        startPoint: CGPoint(x: 0.50, y: 1.00),
+        endPoint: CGPoint(x: 0.50, y: 0.00),
+        name: "Twilight"
+    )
+
+    public static let glacierBlue = GradientStyle(
+        colors: [
+            AnnotationColor(red: 0.55, green: 0.78, blue: 0.95),
+            AnnotationColor(red: 0.35, green: 0.60, blue: 0.88),
+            AnnotationColor(red: 0.20, green: 0.42, blue: 0.78)
+        ],
+        startPoint: CGPoint(x: 0.00, y: 0.00),
+        endPoint: CGPoint(x: 1.00, y: 1.00),
+        name: "Glacier Blue"
+    )
+
     public static let presets: [GradientStyle] = [
         .oceanBlue,
         .sunset,
@@ -487,7 +685,24 @@ public struct GradientStyle: Sendable, Hashable {
         .electric,
         .obsidian,
         .honey,
-        .serenity
+        .serenity,
+        .cloudNine,
+        .bubblegum,
+        .pistachio,
+        .cyberPunk,
+        .toxicGreen,
+        .neonNight,
+        .springMeadow,
+        .autumnLeaves,
+        .lagoon,
+        .chrome,
+        .bronze,
+        .charcoal,
+        .stormCloud,
+        .rainbow,
+        .prism,
+        .twilight,
+        .glacierBlue
     ]
 }
 
@@ -677,53 +892,65 @@ public struct StylePreset: Sendable, Hashable, Identifiable {
     public let name: String
     public let deviceFrame: DeviceFrame?
     public let background: CanvasBackground
+    public let aspectRatio: AspectRatio?
 
-    public init(id: String, name: String, deviceFrame: DeviceFrame?, background: CanvasBackground) {
+    public init(id: String, name: String, deviceFrame: DeviceFrame?, background: CanvasBackground, aspectRatio: AspectRatio? = nil) {
         self.id = id
         self.name = name
         self.deviceFrame = deviceFrame
         self.background = background
+        self.aspectRatio = aspectRatio
     }
 
     public static let presets: [StylePreset] = [
-        // No Frame presets
-        StylePreset(id: "clean_ocean", name: "Ocean", deviceFrame: nil, background: .gradient(.oceanBlue)),
-        StylePreset(id: "clean_sunset", name: "Sunset", deviceFrame: nil, background: .gradient(.sunset)),
-        StylePreset(id: "clean_galaxy", name: "Galaxy", deviceFrame: nil, background: .gradient(.galaxy)),
-        StylePreset(id: "clean_cottoncandy", name: "Cotton Candy", deviceFrame: nil, background: .gradient(.cottonCandy)),
-        StylePreset(id: "clean_blossom", name: "Blossom", deviceFrame: nil, background: .gradient(.blossom)),
-        StylePreset(id: "clean_slate", name: "Slate", deviceFrame: nil, background: .gradient(.slate)),
-        StylePreset(id: "clean_electric", name: "Electric", deviceFrame: nil, background: .gradient(.electric)),
-        StylePreset(id: "clean_velvet", name: "Velvet", deviceFrame: nil, background: .gradient(.velvet)),
-
         // Phone presets
-        StylePreset(id: "phone_ocean", name: "Phone Ocean", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.oceanBlue)),
-        StylePreset(id: "phone_sunset", name: "Phone Sunset", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.sunset)),
-        StylePreset(id: "phone_cottoncandy", name: "Phone Cotton Candy", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.cottonCandy)),
-        StylePreset(id: "phone_coralreef", name: "Phone Coral Reef", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.coralReef)),
-        StylePreset(id: "phone_midnight", name: "Phone Midnight", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.midnightBlue)),
-        StylePreset(id: "phone_blossom", name: "Phone Blossom", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.blossom)),
+        StylePreset(id: "phone_ocean", name: "Ocean", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.oceanBlue)),
+        StylePreset(id: "phone_sunset", name: "Sunset", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.sunset)),
+        StylePreset(id: "phone_cottoncandy", name: "Cotton Candy", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.cottonCandy)),
+        StylePreset(id: "phone_coralreef", name: "Coral Reef", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.coralReef)),
+        StylePreset(id: "phone_midnight", name: "Midnight", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.midnightBlue)),
+        StylePreset(id: "phone_blossom", name: "Blossom", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.blossom)),
+        StylePreset(id: "phone_galaxy", name: "Galaxy", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.galaxy)),
+        StylePreset(id: "phone_cyberpunk", name: "Cyberpunk", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.cyberPunk)),
+        // Phone with aspect ratios
+        StylePreset(id: "phone_neonpulse_story", name: "Neon Story", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.neonPulse), aspectRatio: .portrait9x16),
+        StylePreset(id: "phone_twilight_story", name: "Twilight Story", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.twilight), aspectRatio: .portrait9x16),
+        StylePreset(id: "phone_aurora_45", name: "Aurora Post", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.aurora), aspectRatio: .portrait4x5),
+        StylePreset(id: "phone_bubblegum_45", name: "Bubblegum Post", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.bubblegum), aspectRatio: .portrait4x5),
+        StylePreset(id: "phone_electric_sq", name: "Electric Square", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.electric), aspectRatio: .square),
+        StylePreset(id: "phone_rainbow_sq", name: "Rainbow Square", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.rainbow), aspectRatio: .square),
+        StylePreset(id: "phone_lagoon_34", name: "Lagoon Portrait", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.lagoon), aspectRatio: .portrait3x4),
+        StylePreset(id: "phone_velvet_34", name: "Velvet Portrait", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.velvet), aspectRatio: .portrait3x4),
 
         // Mac presets
-        StylePreset(id: "mac_aurora", name: "Mac Aurora", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.aurora)),
-        StylePreset(id: "mac_ocean", name: "Mac Ocean", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.oceanBlue)),
-        StylePreset(id: "mac_moonstone", name: "Mac Moonstone", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.moonstone)),
-        StylePreset(id: "mac_obsidian", name: "Mac Obsidian", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.obsidian)),
-        StylePreset(id: "mac_lavender", name: "Mac Lavender", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.lavender)),
-        StylePreset(id: "mac_sahara", name: "Mac Sahara", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.sahara)),
+        StylePreset(id: "mac_aurora", name: "Aurora", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.aurora)),
+        StylePreset(id: "mac_ocean", name: "Ocean", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.oceanBlue)),
+        StylePreset(id: "mac_moonstone", name: "Moonstone", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.moonstone)),
+        StylePreset(id: "mac_obsidian", name: "Obsidian", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.obsidian)),
+        StylePreset(id: "mac_lavender", name: "Lavender", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.lavender)),
+        StylePreset(id: "mac_sahara", name: "Sahara", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.sahara)),
+        StylePreset(id: "mac_charcoal", name: "Charcoal", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.charcoal)),
+        StylePreset(id: "mac_chrome", name: "Chrome", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.chrome)),
+        // Mac with aspect ratios
+        StylePreset(id: "mac_slate_169", name: "Slate Wide", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.slate), aspectRatio: .landscape16x9),
+        StylePreset(id: "mac_stormcloud_169", name: "Storm Wide", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.stormCloud), aspectRatio: .landscape16x9),
+        StylePreset(id: "mac_forest_43", name: "Forest Classic", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.forest), aspectRatio: .landscape4x3),
+        StylePreset(id: "mac_prism_43", name: "Prism Classic", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.prism), aspectRatio: .landscape4x3),
+        StylePreset(id: "mac_neonnight_sq", name: "Neon Square", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.neonNight), aspectRatio: .square),
+        StylePreset(id: "mac_cloudnine_sq", name: "Cloud Square", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.cloudNine), aspectRatio: .square),
+        StylePreset(id: "mac_ember_169", name: "Ember Wide", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.ember), aspectRatio: .landscape16x9),
+        StylePreset(id: "mac_glacierblue_43", name: "Glacier Classic", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.glacierBlue), aspectRatio: .landscape4x3),
     ]
 
     public enum Category: String, CaseIterable {
-        case noFrame = "No Frame"
         case phone = "Phone"
         case mac = "Mac"
     }
 
     public var category: Category {
-        guard let frame = deviceFrame else { return .noFrame }
-        switch frame.type {
-        case .phone: return .phone
+        switch deviceFrame?.type {
         case .mac: return .mac
+        default: return .phone
         }
     }
 

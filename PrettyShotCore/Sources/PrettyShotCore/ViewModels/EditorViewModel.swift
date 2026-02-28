@@ -202,6 +202,9 @@ public final class EditorViewModel {
 
         document.styling.deviceFrame = preset.deviceFrame
         document.styling.background = preset.background
+        if let aspectRatio = preset.aspectRatio {
+            document.styling.aspectRatio = aspectRatio
+        }
         recordState(description: "Apply \(preset.name)")
         schedulePreviewUpdate()
     }
