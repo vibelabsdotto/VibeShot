@@ -386,10 +386,10 @@ public struct EdgePadding: Sendable, Hashable {
         self.trailing = horizontal
     }
 
-    public static let `default` = EdgePadding(uniform: 40)
+    public static let `default` = EdgePadding(uniform: 100)
     public static let none = EdgePadding(uniform: 0)
-    public static let small = EdgePadding(uniform: 20)
-    public static let large = EdgePadding(uniform: 60)
+    public static let small = EdgePadding(uniform: 50)
+    public static let large = EdgePadding(uniform: 150)
 }
 
 // MARK: - Aspect Ratio
