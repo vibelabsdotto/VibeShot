@@ -73,6 +73,9 @@ private struct EditorWindowAccessor: NSViewRepresentable {
 
 private struct EditorWindowRootView: View {
     @Environment(\.openWindow) private var openWindow
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+    @AppStorage("showWelcomeOnLaunch") private var showWelcomeOnLaunch = true
+    @State private var showOnboarding = false
 
     var body: some View {
         EditorScreen()
@@ -85,6 +88,18 @@ private struct EditorWindowRootView: View {
                 EditorWindowRouter.shared.registerOpenEditorWindowAction {
                     openWindow(id: AppConstants.editorWindowID)
                 }
+                if !hasCompletedOnboarding || showWelcomeOnLaunch {
+                    showOnboarding = true
+                }
+            }
+            .sheet(isPresented: $showOnboarding) {
+                OnboardingView {
+                    hasCompletedOnboarding = true
+                    showWelcomeOnLaunch = false
+                    showOnboarding = false
+                }
+                .frame(width: 500, height: 520)
+                .preferredColorScheme(.dark)
             }
     }
 

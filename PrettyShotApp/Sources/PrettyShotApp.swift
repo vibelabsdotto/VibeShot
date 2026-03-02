@@ -5,6 +5,7 @@ import PrettyShotCore
 @main
 struct PrettyShotApp: App {
     @State private var viewModel = EditorViewModel()
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     private let appGroupID = "group.com.prettyshot.shared"
     private let appGroupLoadRetryCount = 3
     private let appGroupLoadRetryDelayNanoseconds: UInt64 = 150_000_000
@@ -13,6 +14,15 @@ struct PrettyShotApp: App {
         WindowGroup {
             EditorScreen(viewModel: viewModel)
                 .preferredColorScheme(.dark)
+                .fullScreenCover(isPresented: Binding(
+                    get: { !hasCompletedOnboarding },
+                    set: { if !$0 { hasCompletedOnboarding = true } }
+                )) {
+                    OnboardingView {
+                        hasCompletedOnboarding = true
+                    }
+                    .preferredColorScheme(.dark)
+                }
                 .onOpenURL { url in
                     Task { @MainActor in
                         await handleOpenURL(url)
