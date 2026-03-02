@@ -17,7 +17,8 @@ let package = Package(
         .executable(name: "PrettyShotMac", targets: ["PrettyShotMac"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "1.16.1")
+        .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "1.16.1"),
+        .package(url: "https://github.com/featurama-app/featurama-swift.git", exact: "0.1.2")
     ],
     targets: [
         // Core Business Logic
@@ -49,7 +50,8 @@ let package = Package(
             dependencies: [
                 "PrettyShotCore",
                 "PrettyShotUI",
-                .product(name: "KeyboardShortcuts", package: "KeyboardShortcuts")
+                .product(name: "KeyboardShortcuts", package: "KeyboardShortcuts"),
+                .product(name: "FeaturamaSdk", package: "featurama-swift")
             ],
             path: "PrettyShotMac/Sources",
             swiftSettings: [

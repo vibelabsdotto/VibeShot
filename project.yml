@@ -12,6 +12,9 @@ packages:
   KeyboardShortcuts:
     url: https://github.com/sindresorhus/KeyboardShortcuts
     exactVersion: 1.16.1
+  FeaturamaSdk:
+    url: https://github.com/featurama-app/featurama-swift.git
+    exactVersion: 0.1.2
 
 targets:
   PrettyShotApp:
@@ -40,6 +43,8 @@ targets:
         product: PrettyShotCore
       - package: PrettyShotPackage
         product: PrettyShotUI
+      - package: FeaturamaSdk
+        product: FeaturamaSdk
       - target: PrettyShotShareExtension
         embed: true
 
@@ -92,3 +97,5 @@ targets:
         product: PrettyShotUI
       - package: KeyboardShortcuts
         product: KeyboardShortcuts
+      - package: FeaturamaSdk
+        product: FeaturamaSdk

@@ -3,6 +3,7 @@ import AppKit
 @preconcurrency import KeyboardShortcuts
 import PrettyShotUI
 import PrettyShotCore
+import FeaturamaSdk
 
 private enum AppConstants {
     static let editorWindowID = "editor-window"
@@ -202,6 +203,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        try? FeaturamaSdk.configure(apiKey: "fm_live_6u9wnDAADjqbWAsxQL32rXah")
         setupStatusItem()
         registerScreenshotHotkey()
         applyGlobalHotkeySetting()
@@ -313,8 +315,24 @@ struct SettingsView: View {
             .tabItem {
                 Label("Export", systemImage: "square.and.arrow.up")
             }
+
+            FeaturamaView(
+                accentColor: .accentColor,
+                colorScheme: .dark,
+                theme: FeaturamaThemeOverrides(
+                    background: Color(red: 0.098, green: 0.098, blue: 0.098),
+                    card: Color(red: 0.125, green: 0.125, blue: 0.125),
+                    secondary: Color(red: 0.165, green: 0.165, blue: 0.165),
+                    accentForeground: .white,
+                    border: Color(red: 0.149, green: 0.149, blue: 0.149),
+                    gray100: Color(red: 0.165, green: 0.165, blue: 0.165)
+                )
+            )
+            .tabItem {
+                Label("Feature Requests", systemImage: "lightbulb")
+            }
         }
-        .frame(width: 450, height: 280)
+        .frame(width: 500, height: 550)
         .background(Theme.Colors.background.ignoresSafeArea())
         .tint(.accentColor)
     }

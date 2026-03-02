@@ -1,19 +1,43 @@
 import SwiftUI
 import PrettyShotUI
 import PrettyShotCore
+import FeaturamaSdk
 
 @main
 struct PrettyShotApp: App {
     @State private var viewModel = EditorViewModel()
+    @State private var showingFeatureRequests = false
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     private let appGroupID = "group.com.prettyshot.shared"
     private let appGroupLoadRetryCount = 3
     private let appGroupLoadRetryDelayNanoseconds: UInt64 = 150_000_000
 
+    init() {
+        try? FeaturamaSdk.configure(apiKey: "fm_live_6u9wnDAADjqbWAsxQL32rXah")
+    }
+
     var body: some Scene {
         WindowGroup {
             EditorScreen(viewModel: viewModel)
                 .preferredColorScheme(.dark)
+                .onReceive(NotificationCenter.default.publisher(for: .showFeatureRequests)) { _ in
+                    showingFeatureRequests = true
+                }
+                .sheet(isPresented: $showingFeatureRequests) {
+                    FeaturamaView(
+                        accentColor: .accentColor,
+                        colorScheme: .dark,
+                        theme: FeaturamaThemeOverrides(
+                            background: Color(red: 0.098, green: 0.098, blue: 0.098),       // #191919
+                            card: Color(red: 0.125, green: 0.125, blue: 0.125),              // #202020
+                            secondary: Color(red: 0.165, green: 0.165, blue: 0.165),         // #2a2a2a
+                            accentForeground: .white,
+                            border: Color(red: 0.149, green: 0.149, blue: 0.149),            // #262626
+                            gray100: Color(red: 0.165, green: 0.165, blue: 0.165)            // #2a2a2a
+                        )
+                    )
+                    .preferredColorScheme(.dark)
+                }
                 .fullScreenCover(isPresented: Binding(
                     get: { !hasCompletedOnboarding },
                     set: { if !$0 { hasCompletedOnboarding = true } }

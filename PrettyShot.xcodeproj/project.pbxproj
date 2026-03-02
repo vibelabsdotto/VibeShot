@@ -10,10 +10,12 @@
 		0B543242A67AA2DBA3E9C622 /* PrettyShotCore in Frameworks */ = {isa = PBXBuildFile; productRef = F6714351DA3F0CAAD2BBB184 /* PrettyShotCore */; };
 		268F578157ECF7CDEAA19FDF /* PrettyShotShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 350D6C37FDFDF7CDDF3D1B2D /* PrettyShotShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		2FE429A06A6BD8F0DDDF1027 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7AA7D4F790D427662E85B0F /* ShareViewController.swift */; };
+		37A53AABB963FC476B4672F3 /* FeaturamaSdk in Frameworks */ = {isa = PBXBuildFile; productRef = 03D850F2B80AB0106CA5F89A /* FeaturamaSdk */; };
 		42B3981B069BE9460AB9F224 /* PrettyShotUI in Frameworks */ = {isa = PBXBuildFile; productRef = DC1D26CB27711463EE60E185 /* PrettyShotUI */; };
 		4C09ED71FBD7A802DC5D52F0 /* PrettyShotApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFD07ACA2EFF5BBFE4EC6733 /* PrettyShotApp.swift */; };
 		5D232E6B8D048D94F5902BAB /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 573FE6258E86160201426A37 /* KeyboardShortcuts */; };
 		7F564FC2591071869A554F81 /* PrettyShotCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0DAD439823E6DF0E946F9C4F /* PrettyShotCore */; };
+		8CFF9871280D736B5E4983BB /* FeaturamaSdk in Frameworks */ = {isa = PBXBuildFile; productRef = FA5FA4CA9A9A7C409D5E9DBD /* FeaturamaSdk */; };
 		91CD2F1F6053D5B17BB50E8C /* PrettyShotUI in Frameworks */ = {isa = PBXBuildFile; productRef = 7C0053E85EE1F10ADECF2FB4 /* PrettyShotUI */; };
 		B7005EE038943E5E1ECBC03A /* PrettyShotCore in Frameworks */ = {isa = PBXBuildFile; productRef = AC2A0260F824B8B356CB2A92 /* PrettyShotCore */; };
 		BE22D74F5AFD85B50EB65CC5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7CBE7AC8EA4B19A9F004C761 /* Assets.xcassets */; };
@@ -67,6 +69,7 @@
 				0B543242A67AA2DBA3E9C622 /* PrettyShotCore in Frameworks */,
 				42B3981B069BE9460AB9F224 /* PrettyShotUI in Frameworks */,
 				5D232E6B8D048D94F5902BAB /* KeyboardShortcuts in Frameworks */,
+				37A53AABB963FC476B4672F3 /* FeaturamaSdk in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -84,6 +87,7 @@
 			files = (
 				B7005EE038943E5E1ECBC03A /* PrettyShotCore in Frameworks */,
 				91CD2F1F6053D5B17BB50E8C /* PrettyShotUI in Frameworks */,
+				8CFF9871280D736B5E4983BB /* FeaturamaSdk in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -198,6 +202,7 @@
 				F6714351DA3F0CAAD2BBB184 /* PrettyShotCore */,
 				DC1D26CB27711463EE60E185 /* PrettyShotUI */,
 				573FE6258E86160201426A37 /* KeyboardShortcuts */,
+				03D850F2B80AB0106CA5F89A /* FeaturamaSdk */,
 			);
 			productName = PrettyShotMac;
 			productReference = 7DF983732FA5D88EFC472A0B /* PrettyShotMac.app */;
@@ -240,6 +245,7 @@
 			packageProductDependencies = (
 				AC2A0260F824B8B356CB2A92 /* PrettyShotCore */,
 				7C0053E85EE1F10ADECF2FB4 /* PrettyShotUI */,
+				FA5FA4CA9A9A7C409D5E9DBD /* FeaturamaSdk */,
 			);
 			productName = PrettyShotApp;
 			productReference = 92D9B76962F746E5EEDFC0AB /* PrettyShotApp.app */;
@@ -288,6 +294,7 @@
 			mainGroup = B711555BDA507C5ABC6504A2;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				B196E5C39E877DF0CF5D9EDB /* XCRemoteSwiftPackageReference "featurama-swift" */,
 				F1CB498AA86BB210E694F9C3 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
 				63E6CD23295342D6ABACEDD8 /* XCLocalSwiftPackageReference "." */,
 			);
@@ -652,6 +659,14 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		B196E5C39E877DF0CF5D9EDB /* XCRemoteSwiftPackageReference "featurama-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/featurama-app/featurama-swift.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.1.2;
+			};
+		};
 		F1CB498AA86BB210E694F9C3 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/sindresorhus/KeyboardShortcuts";
@@ -663,6 +678,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		03D850F2B80AB0106CA5F89A /* FeaturamaSdk */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B196E5C39E877DF0CF5D9EDB /* XCRemoteSwiftPackageReference "featurama-swift" */;
+			productName = FeaturamaSdk;
+		};
 		0DAD439823E6DF0E946F9C4F /* PrettyShotCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = PrettyShotCore;
@@ -687,6 +707,11 @@
 		F6714351DA3F0CAAD2BBB184 /* PrettyShotCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = PrettyShotCore;
+		};
+		FA5FA4CA9A9A7C409D5E9DBD /* FeaturamaSdk */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B196E5C39E877DF0CF5D9EDB /* XCRemoteSwiftPackageReference "featurama-swift" */;
+			productName = FeaturamaSdk;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -261,6 +261,16 @@ public struct EditorScreen: View {
                 }
             }
         }
+        .confirmationDialog("Discard changes?", isPresented: $flowState.isDiscardConfirmationPresented, titleVisibility: .visible) {
+            Button("Discard Changes", role: .destructive) {
+                discardChangesAndReturnToGallery()
+            }
+            Button("Cancel", role: .cancel) {
+                flowState.cancelDiscardConfirmation()
+            }
+        } message: {
+            Text("If you go back now, your current edits will be lost.")
+        }
     }
 
     private var editorPresentationBinding: Binding<Bool> {
@@ -297,20 +307,28 @@ public struct EditorScreen: View {
         .navigationTitle("Gallery")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
+                HStack(spacing: 12) {
                     Button {
-                        showingExportDefaultsSheet = true
+                        NotificationCenter.default.post(name: .showFeatureRequests, object: nil)
                     } label: {
-                        Label("Export Defaults", systemImage: "gearshape")
+                        Image(systemName: "lightbulb")
                     }
 
-                    Button {
-                        openAppStoreReview()
+                    Menu {
+                        Button {
+                            showingExportDefaultsSheet = true
+                        } label: {
+                            Label("Export Defaults", systemImage: "gearshape")
+                        }
+
+                        Button {
+                            openAppStoreReview()
+                        } label: {
+                            Label("App bewerten", systemImage: "star")
+                        }
                     } label: {
-                        Label("App bewerten", systemImage: "star")
+                        Image(systemName: "ellipsis.circle")
                     }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
                 }
             }
         }
@@ -359,16 +377,6 @@ public struct EditorScreen: View {
                     }
                     .disabled(viewModel.document == nil)
                 }
-            }
-            .confirmationDialog("Discard changes?", isPresented: $flowState.isDiscardConfirmationPresented, titleVisibility: .visible) {
-                Button("Discard Changes", role: .destructive) {
-                    discardChangesAndReturnToGallery()
-                }
-                Button("Cancel", role: .cancel) {
-                    flowState.cancelDiscardConfirmation()
-                }
-            } message: {
-                Text("If you go back now, your current edits will be lost.")
             }
     }
 
@@ -513,6 +521,12 @@ public struct EditorScreen: View {
             #endif
         }
     }
+}
+
+// MARK: - Notification Names
+
+public extension Notification.Name {
+    static let showFeatureRequests = Notification.Name("showFeatureRequests")
 }
 
 #Preview {

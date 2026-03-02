@@ -1,6 +1,15 @@
 {
   "pins" : [
     {
+      "identity" : "featurama-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/featurama-app/featurama-swift.git",
+      "state" : {
+        "revision" : "d901303014e8320871e80532284707751fff2183",
+        "version" : "0.1.2"
+      }
+    },
+    {
       "identity" : "keyboardshortcuts",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/sindresorhus/KeyboardShortcuts",
