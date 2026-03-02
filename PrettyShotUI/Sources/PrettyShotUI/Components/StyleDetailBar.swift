@@ -5,23 +5,12 @@ struct StyleDetailBar: View {
     @Bindable var viewModel: EditorViewModel
     let selectedSection: EditorStyleSection
 
-    private let compactBackgrounds: [CanvasBackground] = [
-        .solidColor(.white),
-        .solidColor(.black),
-        .gradient(.oceanBlue),
-        .gradient(.sunset),
-        .gradient(.galaxy),
-        .gradient(.cottonCandy),
-        .gradient(.blossom),
-        .gradient(.slate),
-        .gradient(.electric),
-        .gradient(.cyberPunk),
-        .gradient(.twilight),
-        .gradient(.rainbow),
-        .gradient(.charcoal),
-        .gradient(.chrome),
-        .transparent
-    ]
+    private let compactBackgrounds: [CanvasBackground] = {
+        var result: [CanvasBackground] = [.solidColor(.white), .solidColor(.black)]
+        result += GradientStyle.presets.map { .gradient($0) }
+        result.append(.transparent)
+        return result
+    }()
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Dimensions.tinySpacing + 2) {
