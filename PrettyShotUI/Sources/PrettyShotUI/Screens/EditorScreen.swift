@@ -297,8 +297,20 @@ public struct EditorScreen: View {
         .navigationTitle("Gallery")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Export Defaults") {
-                    showingExportDefaultsSheet = true
+                Menu {
+                    Button {
+                        showingExportDefaultsSheet = true
+                    } label: {
+                        Label("Export Defaults", systemImage: "gearshape")
+                    }
+
+                    Button {
+                        openAppStoreReview()
+                    } label: {
+                        Label("App bewerten", systemImage: "star")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
                 }
             }
         }
@@ -368,6 +380,13 @@ public struct EditorScreen: View {
         )
         .padding(.horizontal, Theme.Dimensions.smallSpacing)
         .padding(.bottom, Theme.Dimensions.smallSpacing)
+    }
+
+    @MainActor
+    private func openAppStoreReview() {
+        // TODO: Replace XXXXXXXXXX with the actual App Store ID once published
+        guard let url = URL(string: "https://apps.apple.com/app/idXXXXXXXXXX?action=write-review") else { return }
+        UIApplication.shared.open(url)
     }
 
     @MainActor

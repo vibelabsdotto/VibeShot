@@ -1,5 +1,8 @@
 import SwiftUI
 import PrettyShotCore
+#if os(iOS)
+import StoreKit
+#endif
 
 /// Sheet for configuring and performing export
 public struct ExportSheet: View {
@@ -10,6 +13,11 @@ public struct ExportSheet: View {
     @State private var isExporting = false
     @State private var exportError: String?
     @State private var exportSuccess = false
+
+    #if os(iOS)
+    @Environment(\.requestReview) private var requestReview
+    @State private var reviewManager = AppReviewManager()
+    #endif
 
     public init(
         viewModel: EditorViewModel,
@@ -274,6 +282,17 @@ public struct ExportSheet: View {
         )
     }
 
+    #if os(iOS)
+    private func trackSuccessfulExport() {
+        if reviewManager.recordSuccessfulExport() {
+            reviewManager.markReviewRequested()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                requestReview()
+            }
+        }
+    }
+    #endif
+
     private func copyToClipboard() async {
         isExporting = true
         defer { isExporting = false }
@@ -281,6 +300,9 @@ public struct ExportSheet: View {
         do {
             try await viewModel.copyToClipboard()
             exportSuccess = true
+            #if os(iOS)
+            trackSuccessfulExport()
+            #endif
             dismiss()
         } catch {
             exportError = error.localizedDescription
@@ -340,6 +362,7 @@ public struct ExportSheet: View {
             }
             UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
             exportSuccess = true
+            trackSuccessfulExport()
             dismiss()
             #else
             // Show save panel
