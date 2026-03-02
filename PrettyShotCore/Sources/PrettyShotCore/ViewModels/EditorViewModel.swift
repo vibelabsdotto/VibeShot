@@ -77,7 +77,9 @@ public final class EditorViewModel {
 
         // Create new document
         let newDocument = ScreenshotDocument(originalImage: image)
-        newDocument.styling.padding = defaultsStore.loadDefaults().padding
+        let defaults = defaultsStore.loadDefaults()
+        newDocument.styling.padding = defaults.padding
+        newDocument.styling.showWatermark = defaults.showWatermark
 
         // Perform OCR in background
         do {
@@ -215,6 +217,15 @@ public final class EditorViewModel {
 
         document.styling.padding = padding
         recordState(description: "Change padding")
+        schedulePreviewUpdate()
+    }
+
+    public func updateShowWatermark(_ show: Bool) {
+        defaultsStore.saveShowWatermark(show)
+        guard let document else { return }
+
+        document.styling.showWatermark = show
+        recordState(description: show ? "Show watermark" : "Hide watermark")
         schedulePreviewUpdate()
     }
 

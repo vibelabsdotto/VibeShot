@@ -4,13 +4,16 @@ import CoreGraphics
 public struct EditorDefaults: Sendable, Equatable {
     public var strokeWidth: CGFloat
     public var padding: EdgePadding
+    public var showWatermark: Bool
 
     public init(
         strokeWidth: CGFloat = AnnotationProperties.default.strokeWidth,
-        padding: EdgePadding = .default
+        padding: EdgePadding = .default,
+        showWatermark: Bool = true
     ) {
         self.strokeWidth = strokeWidth
         self.padding = padding
+        self.showWatermark = showWatermark
     }
 }
 
@@ -18,6 +21,7 @@ public protocol EditorDefaultsStoring {
     func loadDefaults() -> EditorDefaults
     func saveStrokeWidth(_ strokeWidth: CGFloat)
     func savePadding(_ padding: EdgePadding)
+    func saveShowWatermark(_ show: Bool)
 }
 
 public final class UserDefaultsEditorDefaultsStore: EditorDefaultsStoring {
@@ -27,6 +31,7 @@ public final class UserDefaultsEditorDefaultsStore: EditorDefaultsStoring {
         static let paddingLeading = "editor.defaults.padding.leading"
         static let paddingBottom = "editor.defaults.padding.bottom"
         static let paddingTrailing = "editor.defaults.padding.trailing"
+        static let showWatermark = "editor.defaults.showWatermark"
     }
 
     private let userDefaults: UserDefaults
@@ -40,9 +45,14 @@ public final class UserDefaultsEditorDefaultsStore: EditorDefaultsStoring {
             .map { _ in CGFloat(userDefaults.double(forKey: Keys.strokeWidth)) }
             ?? AnnotationProperties.default.strokeWidth
 
+        let showWatermark = userDefaults.object(forKey: Keys.showWatermark) == nil
+            ? true
+            : userDefaults.bool(forKey: Keys.showWatermark)
+
         return EditorDefaults(
             strokeWidth: strokeWidth,
-            padding: loadPadding() ?? .default
+            padding: loadPadding() ?? .default,
+            showWatermark: showWatermark
         )
     }
 
@@ -55,6 +65,10 @@ public final class UserDefaultsEditorDefaultsStore: EditorDefaultsStoring {
         userDefaults.set(Double(padding.leading), forKey: Keys.paddingLeading)
         userDefaults.set(Double(padding.bottom), forKey: Keys.paddingBottom)
         userDefaults.set(Double(padding.trailing), forKey: Keys.paddingTrailing)
+    }
+
+    public func saveShowWatermark(_ show: Bool) {
+        userDefaults.set(show, forKey: Keys.showWatermark)
     }
 
     private func loadPadding() -> EdgePadding? {

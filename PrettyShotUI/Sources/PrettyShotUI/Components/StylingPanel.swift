@@ -120,6 +120,17 @@ public struct StylingPanel: View {
                 } content: {
                     DeviceFramePicker(viewModel: viewModel)
                 }
+
+                // Watermark Section
+                CollapsibleSection(
+                    title: "Watermark",
+                    icon: "seal",
+                    isExpanded: expandedSections.contains(.watermark)
+                ) {
+                    toggleSection(.watermark)
+                } content: {
+                    WatermarkToggle(viewModel: viewModel)
+                }
             }
             .padding(Theme.Dimensions.padding)
         }
@@ -163,6 +174,7 @@ enum StylingSection: String, CaseIterable {
     case shadow
     case padding
     case deviceFrame
+    case watermark
 }
 
 // MARK: - Collapsible Section
@@ -540,6 +552,28 @@ struct PresetButton: View {
                 .clipShape(RoundedRectangle(cornerRadius: Theme.Dimensions.buttonCornerRadius))
         }
         .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Watermark Toggle
+
+struct WatermarkToggle: View {
+    @Bindable var viewModel: EditorViewModel
+
+    var body: some View {
+        Toggle(isOn: Binding(
+            get: { viewModel.document?.styling.showWatermark ?? true },
+            set: { viewModel.updateShowWatermark($0) }
+        )) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Made with PrettyShot")
+                    .font(.caption)
+                Text("Shows a small badge on exported images")
+                    .font(.caption2)
+                    .foregroundStyle(Theme.Colors.secondaryText)
+            }
+        }
+        .toggleStyle(.switch)
     }
 }
 

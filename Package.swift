@@ -25,6 +25,9 @@ let package = Package(
             name: "PrettyShotCore",
             dependencies: [],
             path: "PrettyShotCore/Sources/PrettyShotCore",
+            resources: [
+                .process("Resources")
+            ],
             swiftSettings: [
                 .enableExperimentalFeature("StrictConcurrency")
             ]

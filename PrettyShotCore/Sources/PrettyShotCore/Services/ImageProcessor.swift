@@ -2,6 +2,7 @@ import Foundation
 import CoreGraphics
 import CoreImage
 import CoreImage.CIFilterBuiltins
+import CoreText
 
 #if canImport(UIKit)
 import UIKit
@@ -645,6 +646,11 @@ public actor ImageProcessor {
             context.draw(image, in: imageRect)
         }
 
+        // Draw watermark badge if enabled
+        if styling.showWatermark {
+            drawWatermarkBadge(in: context, canvasRect: canvasRect)
+        }
+
         guard let result = context.makeImage() else {
             throw ProcessingError.compositionFailed
         }
@@ -706,6 +712,106 @@ public actor ImageProcessor {
             end: endPoint,
             options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
         )
+    }
+
+    // MARK: - Watermark
+
+    private func drawWatermarkBadge(
+        in context: CGContext,
+        canvasRect: CGRect
+    ) {
+        let text = "Made with PrettyShot"
+
+        // Scale font size proportionally to canvas size
+        let scaleFactor = min(canvasRect.width, canvasRect.height) / 1000.0
+        let fontSize = max(14, min(22, 18 * scaleFactor))
+
+        // Skip watermark for very small canvases
+        guard min(canvasRect.width, canvasRect.height) >= 100 else { return }
+
+        // Load app icon from bundle resources
+        let iconImage: CGImage? = {
+            guard let url = Bundle.module.url(forResource: "WatermarkIcon", withExtension: "png"),
+                  let provider = CGDataProvider(url: url as CFURL),
+                  let image = CGImage(
+                      pngDataProviderSource: provider,
+                      decode: nil,
+                      shouldInterpolate: true,
+                      intent: .defaultIntent
+                  ) else {
+                return nil
+            }
+            return image
+        }()
+
+        let font = CTFontCreateUIFontForLanguage(.system, fontSize, nil)
+            ?? CTFontCreateWithName("Helvetica" as CFString, fontSize, nil)
+
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: font,
+            .foregroundColor: CGColor(red: 1, green: 1, blue: 1, alpha: 0.85)
+        ]
+        let attributedString = NSAttributedString(string: text, attributes: attributes)
+        let line = CTLineCreateWithAttributedString(attributedString)
+
+        // Measure text
+        var ascent: CGFloat = 0
+        var descent: CGFloat = 0
+        var leading: CGFloat = 0
+        let textWidth = CGFloat(CTLineGetTypographicBounds(line, &ascent, &descent, &leading))
+        let textHeight = ascent + descent
+
+        // Badge geometry
+        let hPad = fontSize * 0.7
+        let vPad = fontSize * 0.35
+        let iconSize = textHeight + vPad // icon slightly larger than text
+        let iconGap: CGFloat = fontSize * 0.4
+        let iconSpace: CGFloat = iconImage != nil ? iconSize + iconGap : 0
+        let badgeWidth = iconSpace + textWidth + hPad * 2
+        let badgeHeight = textHeight + vPad * 2
+        let cornerRadius = badgeHeight / 2
+        let margin = fontSize * 1.2
+
+        // Position: bottom-right (CG coordinates: origin is bottom-left)
+        let badgeX = canvasRect.maxX - margin - badgeWidth
+        let badgeY = canvasRect.minY + margin
+        let badgeRect = CGRect(x: badgeX, y: badgeY, width: badgeWidth, height: badgeHeight)
+
+        context.saveGState()
+
+        // Draw semi-transparent dark pill background
+        let pillPath = CGPath(
+            roundedRect: badgeRect,
+            cornerWidth: cornerRadius,
+            cornerHeight: cornerRadius,
+            transform: nil
+        )
+        context.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 0.35))
+        context.addPath(pillPath)
+        context.fillPath()
+
+        // Draw app icon (rounded, inside the pill)
+        if let iconImage {
+            let iconY = badgeY + (badgeHeight - iconSize) / 2
+            let iconX = badgeX + hPad
+            let iconRect = CGRect(x: iconX, y: iconY, width: iconSize, height: iconSize)
+
+            // Clip icon to circle
+            context.saveGState()
+            let iconClipPath = CGPath(ellipseIn: iconRect, transform: nil)
+            context.addPath(iconClipPath)
+            context.clip()
+            context.draw(iconImage, in: iconRect)
+            context.restoreGState()
+        }
+
+        // Draw text (after icon)
+        let textX = badgeX + hPad + iconSpace
+        let textY = badgeY + vPad + descent
+        context.textPosition = CGPoint(x: textX, y: textY)
+        CTLineDraw(line, context)
+
+        context.restoreGState()
     }
 
     // MARK: - Coordinate Transformation

@@ -9,6 +9,7 @@ public struct StylingOptions: Sendable, Hashable {
     public var deviceFrame: DeviceFrame?
     public var padding: EdgePadding
     public var aspectRatio: AspectRatio?
+    public var showWatermark: Bool
 
     public init(
         background: CanvasBackground = .solidColor(.white),
@@ -16,7 +17,8 @@ public struct StylingOptions: Sendable, Hashable {
         shadow: CanvasShadow = .medium,
         deviceFrame: DeviceFrame? = nil,
         padding: EdgePadding = .default,
-        aspectRatio: AspectRatio? = nil
+        aspectRatio: AspectRatio? = nil,
+        showWatermark: Bool = true
     ) {
         self.background = background
         self.cornerRadius = cornerRadius
@@ -24,6 +26,7 @@ public struct StylingOptions: Sendable, Hashable {
         self.deviceFrame = deviceFrame
         self.padding = padding
         self.aspectRatio = aspectRatio
+        self.showWatermark = showWatermark
     }
 
     public static let `default` = StylingOptions()
