@@ -18,11 +18,9 @@
 ---
 
 <p align="center">
-  <img src=".github/screenshot-mac.png" width="720" alt="PrettyShot on macOS">
-</p>
-
-<p align="center">
-  <img src=".github/screenshot-ios.png" width="280" alt="PrettyShot on iOS">
+  <img src=".github/screenshot-mac.png" width="65%" alt="PrettyShot on macOS">
+  &nbsp;&nbsp;
+  <img src=".github/screenshot-ios.png" width="18%" alt="PrettyShot on iOS">
 </p>
 
 ---
