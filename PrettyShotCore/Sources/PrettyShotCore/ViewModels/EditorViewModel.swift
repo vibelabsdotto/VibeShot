@@ -220,6 +220,14 @@ public final class EditorViewModel {
         schedulePreviewUpdate()
     }
 
+    public func updateNoiseIntensity(_ intensity: CGFloat) {
+        guard let document else { return }
+
+        document.styling.noiseIntensity = intensity
+        recordState(description: "Change noise")
+        schedulePreviewUpdate()
+    }
+
     public func updateShowWatermark(_ show: Bool) {
         defaultsStore.saveShowWatermark(show)
         guard let document else { return }

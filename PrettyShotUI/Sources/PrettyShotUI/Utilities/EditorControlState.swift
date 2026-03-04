@@ -29,6 +29,7 @@ enum EditorStyleSection: String, CaseIterable {
     case border
     case shadow
     case padding
+    case noise
     case frame
 
     var title: String {
@@ -40,6 +41,7 @@ enum EditorStyleSection: String, CaseIterable {
         case .border: return "Border"
         case .shadow: return "Shadow"
         case .padding: return "Padding"
+        case .noise: return "Noise"
         case .frame: return "Frame"
         }
     }
@@ -53,6 +55,7 @@ enum EditorStyleSection: String, CaseIterable {
         case .border: return "line.3.horizontal"
         case .shadow: return "shadow"
         case .padding: return "arrow.up.left.and.arrow.down.right"
+        case .noise: return "dot.radiowaves.right"
         case .frame: return "iphone"
         }
     }

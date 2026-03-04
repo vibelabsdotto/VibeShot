@@ -110,6 +110,17 @@ public struct StylingPanel: View {
                     PaddingSlider(viewModel: viewModel)
                 }
 
+                // Noise Section
+                CollapsibleSection(
+                    title: "Noise",
+                    icon: "dot.radiowaves.right",
+                    isExpanded: expandedSections.contains(.noise)
+                ) {
+                    toggleSection(.noise)
+                } content: {
+                    NoiseSlider(viewModel: viewModel)
+                }
+
                 // Device Frame Section
                 CollapsibleSection(
                     title: "Device Frame",
@@ -173,6 +184,7 @@ enum StylingSection: String, CaseIterable {
     case border
     case shadow
     case padding
+    case noise
     case deviceFrame
     case watermark
 }
@@ -358,6 +370,35 @@ struct PaddingSlider: View {
                         .foregroundStyle(Theme.Colors.secondaryText)
                         .frame(width: 40, alignment: .trailing)
                 }
+            }
+        }
+    }
+}
+
+// MARK: - Noise Slider
+
+struct NoiseSlider: View {
+    @Bindable var viewModel: EditorViewModel
+
+    var body: some View {
+        VStack(spacing: Theme.Dimensions.smallSpacing) {
+            HStack {
+                Text("Intensity")
+                    .font(.caption)
+                    .foregroundStyle(Theme.Colors.secondaryText)
+
+                Slider(
+                    value: Binding(
+                        get: { viewModel.document?.styling.noiseIntensity ?? 0 },
+                        set: { viewModel.updateNoiseIntensity($0) }
+                    ),
+                    in: 0...1
+                )
+
+                Text("\(Int((viewModel.document?.styling.noiseIntensity ?? 0) * 100))%")
+                    .font(.caption)
+                    .foregroundStyle(Theme.Colors.secondaryText)
+                    .frame(width: 40, alignment: .trailing)
             }
         }
     }

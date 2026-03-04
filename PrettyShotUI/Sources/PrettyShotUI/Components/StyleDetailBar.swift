@@ -54,6 +54,8 @@ struct StyleDetailBar: View {
             shadowRow
         case .padding:
             paddingRow
+        case .noise:
+            noiseSlider
         case .frame:
             frameRow
         }
@@ -247,6 +249,27 @@ struct StyleDetailBar: View {
                     }
                 }
             }
+        }
+    }
+
+    private var noiseSlider: some View {
+        HStack(spacing: Theme.Dimensions.smallSpacing) {
+            Image(systemName: "dot.radiowaves.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.Colors.secondaryText)
+
+            Slider(
+                value: Binding(
+                    get: { viewModel.document?.styling.noiseIntensity ?? 0 },
+                    set: { viewModel.updateNoiseIntensity($0) }
+                ),
+                in: 0...1
+            )
+
+            Text("\(Int((viewModel.document?.styling.noiseIntensity ?? 0) * 100))%")
+                .font(.caption2)
+                .foregroundStyle(Theme.Colors.secondaryText)
+                .frame(width: 32, alignment: .trailing)
         }
     }
 

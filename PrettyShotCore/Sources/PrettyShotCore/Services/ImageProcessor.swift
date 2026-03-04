@@ -680,6 +680,24 @@ public actor ImageProcessor {
         // Draw background
         drawBackground(styling.background, in: context, rect: canvasRect)
 
+        // Draw noise overlay on background (excluding watermark area)
+        if styling.noiseIntensity > 0 {
+            context.saveGState()
+            if styling.showWatermark {
+                let badgeRect = watermarkBadgeRect(canvasRect: canvasRect)
+                // Clip to canvas minus watermark badge area
+                let fullPath = CGMutablePath()
+                fullPath.addRect(canvasRect)
+                fullPath.addRoundedRect(in: badgeRect.insetBy(dx: -4, dy: -4),
+                                        cornerWidth: badgeRect.height / 2,
+                                        cornerHeight: badgeRect.height / 2)
+                context.addPath(fullPath)
+                context.clip(using: .evenOdd)
+            }
+            drawNoiseOverlay(in: context, rect: canvasRect, intensity: styling.noiseIntensity)
+            context.restoreGState()
+        }
+
         // Draw the image (with shadow if needed)
         if shadow.radius > 0 {
             context.saveGState()
@@ -762,7 +780,71 @@ public actor ImageProcessor {
         )
     }
 
+    // MARK: - Noise Overlay
+
+    private func drawNoiseOverlay(
+        in context: CGContext,
+        rect: CGRect,
+        intensity: CGFloat
+    ) {
+        let width = Int(rect.width)
+        let height = Int(rect.height)
+        guard width > 0, height > 0 else { return }
+
+        let ciContext = CIContext()
+        let noiseFilter = CIFilter(name: "CIRandomGenerator")!
+        guard let noiseImage = noiseFilter.outputImage else { return }
+
+        // Crop to canvas size
+        let cropped = noiseImage.cropped(to: CGRect(x: 0, y: 0, width: width, height: height))
+
+        // Convert to grayscale and control intensity via alpha
+        let monoFilter = CIFilter(name: "CIColorMatrix")!
+        monoFilter.setValue(cropped, forKey: kCIInputImageKey)
+        let alpha = Float(intensity * 0.3) // scale down so slider feels natural
+        monoFilter.setValue(CIVector(x: 0, y: 0, z: 0, w: 0), forKey: "inputRVector")
+        monoFilter.setValue(CIVector(x: 0, y: 0, z: 0, w: 0), forKey: "inputGVector")
+        monoFilter.setValue(CIVector(x: 0, y: 0, z: 0, w: 0), forKey: "inputBVector")
+        monoFilter.setValue(CIVector(x: 0, y: 0, z: 0, w: CGFloat(alpha)), forKey: "inputAVector")
+        monoFilter.setValue(CIVector(x: 0, y: 0, z: 0, w: 0), forKey: "inputBiasVector")
+
+        guard let monoOutput = monoFilter.outputImage,
+              let noiseCGImage = ciContext.createCGImage(monoOutput, from: monoOutput.extent) else { return }
+
+        context.saveGState()
+        context.draw(noiseCGImage, in: rect)
+        context.restoreGState()
+    }
+
     // MARK: - Watermark
+
+    private func watermarkBadgeRect(canvasRect: CGRect) -> CGRect {
+        let scaleFactor = min(canvasRect.width, canvasRect.height) / 1000.0
+        let fontSize = max(14, min(22, 18 * scaleFactor))
+        let font = CTFontCreateUIFontForLanguage(.system, fontSize, nil)
+            ?? CTFontCreateWithName("Helvetica" as CFString, fontSize, nil)
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: font,
+            .foregroundColor: CGColor(red: 1, green: 1, blue: 1, alpha: 0.85)
+        ]
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: "Made with PrettyShot", attributes: attributes))
+        var ascent: CGFloat = 0, descent: CGFloat = 0, leading: CGFloat = 0
+        let textWidth = CGFloat(CTLineGetTypographicBounds(line, &ascent, &descent, &leading))
+        let textHeight = ascent + descent
+        let hPad = fontSize * 0.7
+        let vPad = fontSize * 0.35
+        let iconSize = textHeight + vPad
+        let iconGap: CGFloat = fontSize * 0.4
+        let badgeWidth = (iconSize + iconGap) + textWidth + hPad * 2
+        let badgeHeight = textHeight + vPad * 2
+        let margin = fontSize * 1.2
+        return CGRect(
+            x: canvasRect.maxX - margin - badgeWidth,
+            y: canvasRect.minY + margin,
+            width: badgeWidth,
+            height: badgeHeight
+        )
+    }
 
     private func drawWatermarkBadge(
         in context: CGContext,
