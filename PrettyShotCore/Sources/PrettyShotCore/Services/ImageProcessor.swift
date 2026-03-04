@@ -71,10 +71,13 @@ public actor ImageProcessor {
         )
 
         // 3. Apply corner radius if needed
+        let isMacFrame = document.styling.deviceFrame?.type == .mac
         let roundedImage = try applyCornerRadius(
             to: annotatedImage,
             radius: document.styling.cornerRadius,
-            imageSize: imageSize
+            imageSize: imageSize,
+            topCornersOnly: false,
+            bottomCornersOnly: isMacFrame
         )
 
         // 4. Apply device frame if specified
@@ -557,7 +560,9 @@ public actor ImageProcessor {
     private func applyCornerRadius(
         to cgImage: CGImage,
         radius: CGFloat,
-        imageSize: CGSize
+        imageSize: CGSize,
+        topCornersOnly: Bool = false,
+        bottomCornersOnly: Bool = false
     ) throws -> CGImage {
         guard radius > 0 else {
             return cgImage
@@ -571,7 +576,50 @@ public actor ImageProcessor {
         }
 
         let rect = CGRect(origin: .zero, size: imageSize)
-        let path = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+        let path: CGPath
+
+        if bottomCornersOnly {
+            // Only round bottom corners (minY in CG coordinates = visual bottom)
+            // For Mac frames: title bar covers the top, so only bottom needs rounding
+            let mutablePath = CGMutablePath()
+            // Start at top-left (sharp corner)
+            mutablePath.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+            // Top edge to top-right (sharp corner)
+            mutablePath.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            // Right edge down to bottom-right rounded corner
+            mutablePath.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + radius))
+            mutablePath.addQuadCurve(
+                to: CGPoint(x: rect.maxX - radius, y: rect.minY),
+                control: CGPoint(x: rect.maxX, y: rect.minY)
+            )
+            // Bottom edge to bottom-left rounded corner
+            mutablePath.addLine(to: CGPoint(x: rect.minX + radius, y: rect.minY))
+            mutablePath.addQuadCurve(
+                to: CGPoint(x: rect.minX, y: rect.minY + radius),
+                control: CGPoint(x: rect.minX, y: rect.minY)
+            )
+            mutablePath.closeSubpath()
+            path = mutablePath
+        } else if topCornersOnly {
+            // Only round top corners (maxY in CG coordinates = visual top)
+            let mutablePath = CGMutablePath()
+            mutablePath.move(to: CGPoint(x: rect.minX, y: rect.minY))
+            mutablePath.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - radius))
+            mutablePath.addQuadCurve(
+                to: CGPoint(x: rect.minX + radius, y: rect.maxY),
+                control: CGPoint(x: rect.minX, y: rect.maxY)
+            )
+            mutablePath.addLine(to: CGPoint(x: rect.maxX - radius, y: rect.maxY))
+            mutablePath.addQuadCurve(
+                to: CGPoint(x: rect.maxX, y: rect.maxY - radius),
+                control: CGPoint(x: rect.maxX, y: rect.maxY)
+            )
+            mutablePath.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+            mutablePath.closeSubpath()
+            path = mutablePath
+        } else {
+            path = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+        }
 
         context.addPath(path)
         context.clip()
