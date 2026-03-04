@@ -15,6 +15,7 @@
 		4C09ED71FBD7A802DC5D52F0 /* PrettyShotApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFD07ACA2EFF5BBFE4EC6733 /* PrettyShotApp.swift */; };
 		5D232E6B8D048D94F5902BAB /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 573FE6258E86160201426A37 /* KeyboardShortcuts */; };
 		7F564FC2591071869A554F81 /* PrettyShotCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0DAD439823E6DF0E946F9C4F /* PrettyShotCore */; };
+		8A764AC4A4C351887E15BB82 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = D6561D420964F55E7156C8C5 /* Sparkle */; };
 		8CFF9871280D736B5E4983BB /* FeaturamaSdk in Frameworks */ = {isa = PBXBuildFile; productRef = FA5FA4CA9A9A7C409D5E9DBD /* FeaturamaSdk */; };
 		91CD2F1F6053D5B17BB50E8C /* PrettyShotUI in Frameworks */ = {isa = PBXBuildFile; productRef = 7C0053E85EE1F10ADECF2FB4 /* PrettyShotUI */; };
 		B7005EE038943E5E1ECBC03A /* PrettyShotCore in Frameworks */ = {isa = PBXBuildFile; productRef = AC2A0260F824B8B356CB2A92 /* PrettyShotCore */; };
@@ -70,6 +71,7 @@
 				42B3981B069BE9460AB9F224 /* PrettyShotUI in Frameworks */,
 				5D232E6B8D048D94F5902BAB /* KeyboardShortcuts in Frameworks */,
 				37A53AABB963FC476B4672F3 /* FeaturamaSdk in Frameworks */,
+				8A764AC4A4C351887E15BB82 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -203,6 +205,7 @@
 				DC1D26CB27711463EE60E185 /* PrettyShotUI */,
 				573FE6258E86160201426A37 /* KeyboardShortcuts */,
 				03D850F2B80AB0106CA5F89A /* FeaturamaSdk */,
+				D6561D420964F55E7156C8C5 /* Sparkle */,
 			);
 			productName = PrettyShotMac;
 			productReference = 7DF983732FA5D88EFC472A0B /* PrettyShotMac.app */;
@@ -296,6 +299,7 @@
 			packageReferences = (
 				B196E5C39E877DF0CF5D9EDB /* XCRemoteSwiftPackageReference "featurama-swift" */,
 				F1CB498AA86BB210E694F9C3 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
+				3D6A349AE3287F8CC0279E64 /* XCRemoteSwiftPackageReference "Sparkle" */,
 				63E6CD23295342D6ABACEDD8 /* XCLocalSwiftPackageReference "." */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -458,6 +462,7 @@
 				CODE_SIGN_ENTITLEMENTS = PrettyShotMac/PrettyShotMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = PrettyShotMac/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -534,6 +539,7 @@
 				CODE_SIGN_ENTITLEMENTS = PrettyShotMac/PrettyShotMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = PrettyShotMac/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -659,6 +665,14 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		3D6A349AE3287F8CC0279E64 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.9.0;
+			};
+		};
 		B196E5C39E877DF0CF5D9EDB /* XCRemoteSwiftPackageReference "featurama-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/featurama-app/featurama-swift.git";
@@ -699,6 +713,11 @@
 		AC2A0260F824B8B356CB2A92 /* PrettyShotCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = PrettyShotCore;
+		};
+		D6561D420964F55E7156C8C5 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3D6A349AE3287F8CC0279E64 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
 		};
 		DC1D26CB27711463EE60E185 /* PrettyShotUI */ = {
 			isa = XCSwiftPackageProductDependency;

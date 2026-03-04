@@ -4,6 +4,7 @@ import AppKit
 import PrettyShotUI
 import PrettyShotCore
 import FeaturamaSdk
+import Sparkle
 
 private enum AppConstants {
     static let editorWindowID = "editor-window"
@@ -126,6 +127,12 @@ private struct EditorWindowRootView: View {
 struct PrettyShotMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
+    private let updaterController = SPUStandardUpdaterController(
+        startingUpdater: true,
+        updaterDelegate: nil,
+        userDriverDelegate: nil
+    )
+
     var body: some Scene {
         WindowGroup(id: AppConstants.editorWindowID) {
             EditorWindowRootView()
@@ -134,6 +141,10 @@ struct PrettyShotMacApp: App {
         }
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
+            CommandGroup(after: .appInfo) {
+                CheckForUpdatesView(updater: updaterController.updater)
+            }
+
             CommandGroup(replacing: .undoRedo) {
                 Button("Undo") {
                     NotificationCenter.default.post(name: .undoInEditor, object: nil)
@@ -169,7 +180,7 @@ struct PrettyShotMacApp: App {
         }
 
         Settings {
-            SettingsView()
+            SettingsView(updater: updaterController.updater)
                 .preferredColorScheme(.dark)
                 .tint(.accentColor)
         }
@@ -290,9 +301,41 @@ extension KeyboardShortcuts.Name {
     )
 }
 
+// MARK: - Check for Updates
+
+final class CheckForUpdatesViewModel: ObservableObject {
+    @Published var canCheckForUpdates = false
+    private let updater: SPUUpdater
+
+    init(updater: SPUUpdater) {
+        self.updater = updater
+        updater.publisher(for: \.canCheckForUpdates)
+            .assign(to: &$canCheckForUpdates)
+    }
+
+    func checkForUpdates() {
+        updater.checkForUpdates()
+    }
+}
+
+struct CheckForUpdatesView: View {
+    @ObservedObject private var viewModel: CheckForUpdatesViewModel
+
+    init(updater: SPUUpdater) {
+        self.viewModel = CheckForUpdatesViewModel(updater: updater)
+    }
+
+    var body: some View {
+        Button("Check for Updates…", action: viewModel.checkForUpdates)
+            .disabled(!viewModel.canCheckForUpdates)
+    }
+}
+
 // MARK: - Settings View
 
 struct SettingsView: View {
+    let updater: SPUUpdater
+
     @AppStorage(ExportPreferences.defaultExportFormatKey) private var defaultExportFormat = "png"
     @AppStorage(ExportPreferences.defaultExportQualityKey) private var defaultExportQuality = 1.0
     @AppStorage("showWelcomeOnLaunch") private var showWelcomeOnLaunch = true
@@ -301,6 +344,7 @@ struct SettingsView: View {
     var body: some View {
         TabView {
             GeneralSettingsView(
+                updater: updater,
                 showWelcomeOnLaunch: $showWelcomeOnLaunch,
                 globalHotkeyEnabled: $globalHotkeyEnabled
             )
@@ -339,12 +383,18 @@ struct SettingsView: View {
 }
 
 struct GeneralSettingsView: View {
+    let updater: SPUUpdater
     @Binding var showWelcomeOnLaunch: Bool
     @Binding var globalHotkeyEnabled: Bool
 
     var body: some View {
         Form {
             Toggle("Show welcome screen on launch", isOn: $showWelcomeOnLaunch)
+
+            Toggle("Automatically check for updates", isOn: Binding(
+                get: { updater.automaticallyChecksForUpdates },
+                set: { updater.automaticallyChecksForUpdates = $0 }
+            ))
 
             Toggle("Enable global hotkeys", isOn: $globalHotkeyEnabled)
 

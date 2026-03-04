@@ -15,6 +15,9 @@ packages:
   FeaturamaSdk:
     url: https://github.com/featurama-app/featurama-swift.git
     exactVersion: 0.1.2
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: 2.9.0
 
 targets:
   PrettyShotApp:
@@ -90,6 +93,7 @@ targets:
         INFOPLIST_FILE: PrettyShotMac/Info.plist
         SWIFT_VERSION: 5.9
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
     dependencies:
       - package: PrettyShotPackage
         product: PrettyShotCore
@@ -99,3 +103,5 @@ targets:
         product: KeyboardShortcuts
       - package: FeaturamaSdk
         product: FeaturamaSdk
+      - package: Sparkle
+        product: Sparkle

@@ -57,5 +57,11 @@
     </array>
     <key>NSHumanReadableCopyright</key>
     <string>Copyright © 2024. All rights reserved.</string>
+    <key>SUFeedURL</key>
+    <string>https://maxmannstein.com/apps/prettyshot/appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>5kWhMPZZ1zazhzjiM9YEkrf6JzZO136VgfhrqxO7hf0=</string>
+    <key>SUEnableInstallerLauncherService</key>
+    <true/>
 </dict>
 </plist>
