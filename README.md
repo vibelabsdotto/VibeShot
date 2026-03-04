@@ -1,134 +1,160 @@
-# PrettyShot
+<p align="center">
+  <img src=".github/icon.png" width="128" height="128" alt="PrettyShot Icon">
+</p>
 
-Screenshot-Beautification-App für Mac und iPhone. Verwandle Screenshots in Sekunden in professionelle Grafiken – mit stylischen Hintergründen, Device-Frames und smarten Annotation-Tools.
+<h1 align="center">PrettyShot</h1>
+
+<p align="center">
+  Turn screenshots into beautiful, share-ready graphics in seconds.<br>
+  Stylish backgrounds, device frames, and smart annotation tools — for macOS and iOS.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/platforms-macOS%2014%2B%20%7C%20iOS%2017%2B-blue" alt="Platforms">
+  <img src="https://img.shields.io/badge/swift-5.9%2B-orange" alt="Swift">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License"></a>
+</p>
+
+---
 
 ## Features
 
-### Core Features
-- **Screenshot Import**: Drag & Drop, Clipboard (⌘V), Share Sheet (iOS)
-- **OCR Text-Erkennung**: Automatische Texterkennung via Apple Vision Framework
-- **Annotation Tools**:
-  - Underline / Highlight / Strikethrough (automatisch auf erkanntem Text)
-  - Redact (Schwärzen sensitiver Daten)
-  - Blur (Weichzeichnen)
-  - Shapes (Rechtecke, Kreise, Pfeile, Linien)
-  - Text-Annotations
-- **Styling**:
-  - Hintergründe (Farben, Gradienten, Wallpapers)
-  - Abgerundete Ecken
-  - Schatten (None, Light, Medium, Heavy)
-  - Device Frames (iPhone, iPad, Mac)
-  - Padding
-- **Export**: PNG, JPEG, HEIC mit wählbarer Qualität
+### Annotation Tools
 
-### Plattformen
-- **iOS 17+**
-- **macOS 14+**
+- **Text-aware annotations** — Underline, highlight, strikethrough, and redact automatically snap to OCR-recognized text
+- **Blur & Redact** — Hide sensitive information with gaussian blur or solid redaction
+- **Shapes** — Rectangles, circles, arrows, and lines with customizable stroke, fill, and color
+- **Freehand drawing** — Sketch directly on your screenshot
+- **Text labels** — Add custom text with adjustable font and size
 
-## Projektstruktur
+### Backgrounds & Styling
+
+- **50 gradient presets** — From Ocean Blue and Sunset to Cyberpunk and Neon Night
+- **Solid colors & transparent** backgrounds
+- **Device frames** — iPhone and Mac mockups for professional presentations
+- **Shadows** — None, light, medium, heavy, or custom blur/offset/opacity
+- **Corner radius** — Adjustable rounded corners
+- **Padding** — Uniform or directional with presets
+- **Noise texture** — Subtle grain overlay
+- **Aspect ratio presets** — 1:1, 4:5, 16:9, 9:16, 3:4, 4:3, or original
+
+### Style Presets
+
+24 one-click presets combining device frames, gradients, and aspect ratios — ready to use for social media, presentations, and docs.
+
+### Export
+
+- **Formats**: PNG, JPEG, HEIC
+- **Quality control**: Adjustable compression
+- **Scale**: 1x, 2x, or custom
+- **Clipboard & file export**
+
+### macOS
+
+- **Global hotkey** (default `Cmd+Shift+2`) — capture and beautify in one step
+- **Menu bar** quick access
+- **Drag & drop** image import
+- **Auto-updates** via Sparkle
+- **Undo/Redo** with up to 50 history states
+
+### iOS
+
+- **Share Extension** — beautify screenshots directly from the share sheet
+- **Photo library** integration
+- **Touch-optimized** annotation controls
+
+### OCR
+
+Built-in text recognition via Apple Vision Framework with multi-language support. Annotations like underline, highlight, and redact automatically detect and snap to recognized text regions.
+
+---
+
+## Getting Started
+
+### Requirements
+
+- Xcode 15.0+
+- Swift 5.9+
+- [xcodegen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`)
+
+### Build & Run
+
+```bash
+# Generate Xcode project
+make gen
+
+# Build and run macOS app
+make dev-mac
+
+# Build and run on connected iPhone
+make dev
+
+# Run tests
+make test
+
+# Check environment
+make doctor
+```
+
+### Release (macOS)
+
+```bash
+# Build signed DMG with Developer ID
+make release-mac
+
+# Create GitHub Release + update appcast
+make publish-mac
+```
+
+---
+
+## Architecture
+
+MVVM with a shared service layer across platforms.
 
 ```
 PrettyShot/
-├── Package.swift                    # Root Package manifest
-├── PrettyShotCore/                  # Shared Business Logic
-│   ├── Sources/PrettyShotCore/
-│   │   ├── Models/
-│   │   │   ├── Annotation.swift
-│   │   │   ├── ExportOptions.swift
-│   │   │   ├── ScreenshotDocument.swift
-│   │   │   └── StylingOptions.swift
-│   │   ├── Services/
-│   │   │   ├── DeviceFrameService.swift
-│   │   │   ├── ExportService.swift
-│   │   │   ├── HistoryManager.swift
-│   │   │   ├── ImageProcessor.swift
-│   │   │   └── OCRService.swift
-│   │   ├── ViewModels/
-│   │   │   └── EditorViewModel.swift
-│   │   └── Utilities/
-│   │       └── ImageUtilities.swift
-│   └── Tests/
-├── PrettyShotUI/                    # Shared UI Components
-│   ├── Sources/PrettyShotUI/
-│   │   ├── Components/
-│   │   │   ├── BackgroundPicker.swift
-│   │   │   ├── ColorPicker.swift
-│   │   │   ├── ExportSheet.swift
-│   │   │   ├── ScreenshotCanvas.swift
-│   │   │   ├── StylingPanel.swift
-│   │   │   └── ToolPicker.swift
-│   │   ├── Screens/
-│   │   │   └── EditorScreen.swift
-│   │   └── Styles/
-│   │       └── Theme.swift
-│   └── Tests/
-├── PrettyShotApp/                   # iOS App Target
-│   ├── Sources/
-│   │   └── PrettyShotApp.swift
-│   ├── ShareExtension/
-│   │   └── ShareViewController.swift
-│   └── Resources/
-└── PrettyShotMac/                   # macOS App Target
-    ├── Sources/
-    │   └── PrettyShotMacApp.swift
-    └── Resources/
+├── PrettyShotCore/     # Business logic, models, services
+├── PrettyShotUI/       # Shared SwiftUI components
+├── PrettyShotApp/      # iOS app + Share Extension
+└── PrettyShotMac/      # macOS app
 ```
-
-## Build & Run
-
-### Voraussetzungen
-- Xcode 15.0+
-- Swift 5.9+
-
-### macOS App bauen
-```bash
-cd PrettyShot
-swift build --target PrettyShotMac
-swift run PrettyShotMac
-```
-
-### Tests ausführen
-```bash
-swift test
-```
-
-### Xcode Projekt generieren
-```bash
-swift package generate-xcodeproj
-# oder öffne Package.swift direkt in Xcode
-```
-
-## Architektur
-
-### MVVM
-- **Models**: Datenstrukturen (Annotation, StylingOptions, ExportOptions)
-- **ViewModels**: EditorViewModel koordiniert alle Services
-- **Views**: SwiftUI Components in PrettyShotUI
 
 ### Services
-- **OCRService**: Texterkennung via Vision Framework
-- **ImageProcessor**: Bildverarbeitung (Annotations, Compositing)
-- **ExportService**: Export in verschiedene Formate
-- **DeviceFrameService**: Device-Mockup Rendering
-- **HistoryManager**: Undo/Redo Support
 
-### Code-Sharing
-Maximale Wiederverwendung durch:
-- Shared Swift Packages (PrettyShotCore, PrettyShotUI)
-- `#if os()` Direktiven für plattformspezifischen Code
-- `PlatformImage` typealias für UIImage/NSImage
+| Service | Purpose |
+|---------|---------|
+| `ImageProcessor` | Annotation compositing, background rendering |
+| `OCRService` | Vision framework text recognition |
+| `ExportService` | PNG/JPEG/HEIC export, clipboard |
+| `DeviceFrameService` | Device mockup rendering |
+| `HistoryManager` | Undo/redo with state snapshots |
+
+### Key Patterns
+
+- **Actors** for thread-safe concurrent processing
+- **@Observable / @MainActor** for reactive UI
+- **Strict concurrency** enabled on all targets
+- **PlatformImage** type alias abstracts UIImage / NSImage
+- **`#if os()`** for platform-specific code paths
+
+---
 
 ## Keyboard Shortcuts (macOS)
 
-| Shortcut | Aktion |
+| Shortcut | Action |
 |----------|--------|
-| ⌘V | Aus Clipboard einfügen |
-| ⌘Z | Undo |
-| ⌘⇧Z | Redo |
-| ⌘E | Export |
-| ⌘O | Bild öffnen |
-| ⌘⇧P | Global: PrettyShot öffnen |
+| `Cmd+Shift+2` | Global: Capture screenshot |
+| `Cmd+O` | Open image |
+| `Cmd+V` | Paste from clipboard |
+| `Cmd+S` | Save / Export |
+| `Cmd+Z` | Undo |
+| `Cmd+Y` | Redo |
 
-## Lizenz
+The global hotkey is customizable in Settings.
 
-Copyright © 2024. All rights reserved.
+---
+
+## License
+
+[MIT](LICENSE) &copy; 2024-2026 Max Mannstein

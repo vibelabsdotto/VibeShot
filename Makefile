@@ -19,11 +19,11 @@ DEVELOPMENT_TEAM ?= ZY92V7S3F6
 
 SPARKLE_BIN := .build/artifacts/sparkle/Sparkle/bin
 RELEASE_DIR := build/releases
-APPCAST_URL_PREFIX := https://maxmannstein.com/apps/prettyshot/
+GITHUB_REPO := MaxMa04/PrettyShot
 WEBSITE_APPCAST_PATH := /Users/maxmannstein/Coding/PersonalWebsite/public/apps/prettyshot
 EXPORT_OPTIONS_MAC := build/ExportOptionsMac.plist
 
-.PHONY: bootstrap gen doctor test dev dev-mac dev-ios-device release-mac appcast clean
+.PHONY: bootstrap gen doctor test dev dev-mac dev-ios-device release-mac publish-mac clean
 
 bootstrap:
 	@command -v xcodebuild >/dev/null || { echo "error: xcodebuild not found"; exit 1; }
@@ -120,17 +120,45 @@ release-mac: gen
 	hdiutil create -volname "PrettyShot" -srcfolder build/dmg-staging -ov -format UDZO "$(RELEASE_DIR)/$$DMG_NAME"; \
 	echo "Created $(RELEASE_DIR)/$$DMG_NAME (v$$VERSION)"
 
-appcast:
-	@if [[ ! -d "$(RELEASE_DIR)" ]] || [[ -z "$$(ls $(RELEASE_DIR)/*.dmg 2>/dev/null)" ]]; then \
-		echo "error: no DMGs found in $(RELEASE_DIR). Run 'make release-mac' first."; \
+publish-mac:
+	@set -e; \
+	DMG=$$(ls -t $(RELEASE_DIR)/PrettyShot-*.dmg 2>/dev/null | head -1); \
+	if [[ -z "$$DMG" ]]; then \
+		echo "error: no DMG found in $(RELEASE_DIR). Run 'make release-mac' first."; \
 		exit 1; \
-	fi
-	$(SPARKLE_BIN)/generate_appcast \
-		--download-url-prefix "$(APPCAST_URL_PREFIX)" \
-		"$(RELEASE_DIR)"
-	@mkdir -p "$(WEBSITE_APPCAST_PATH)"
-	@cp "$(RELEASE_DIR)/appcast.xml" "$(WEBSITE_APPCAST_PATH)/appcast.xml"
-	@echo "Appcast updated and copied to website"
+	fi; \
+	VERSION=$$(echo "$$DMG" | sed 's/.*PrettyShot-\(.*\)\.dmg/\1/'); \
+	TAG="v$$VERSION"; \
+	echo "Publishing PrettyShot $$VERSION..."; \
+	echo ""; \
+	SIGNATURE=$$($(SPARKLE_BIN)/sign_update "$$DMG" 2>&1); \
+	ED_SIGNATURE=$$(echo "$$SIGNATURE" | grep 'sparkle:edSignature=' | sed 's/.*sparkle:edSignature="\([^"]*\)".*/\1/'); \
+	FILE_LENGTH=$$(echo "$$SIGNATURE" | grep 'length=' | sed 's/.*length="\([^"]*\)".*/\1/'); \
+	DOWNLOAD_URL="https://github.com/$(GITHUB_REPO)/releases/download/$$TAG/PrettyShot-$$VERSION.dmg"; \
+	PUB_DATE=$$(date -R); \
+	echo "  Version: $$VERSION"; \
+	echo "  Tag: $$TAG"; \
+	echo "  URL: $$DOWNLOAD_URL"; \
+	echo ""; \
+	APPCAST_FILE="$(WEBSITE_APPCAST_PATH)/appcast.xml"; \
+	mkdir -p "$(WEBSITE_APPCAST_PATH)"; \
+	printf '<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">\n  <channel>\n    <title>PrettyShot Updates</title>\n    <link>https://maxmannstein.com/apps/prettyshot/</link>\n    <description>Latest updates for PrettyShot</description>\n    <language>en</language>\n' > "$$APPCAST_FILE.tmp"; \
+	if [[ -f "$$APPCAST_FILE" ]]; then \
+		grep -o '<item>.*</item>' "$$APPCAST_FILE" 2>/dev/null | grep -v "sparkle:version=\"$$VERSION\"" >> "$$APPCAST_FILE.tmp" || true; \
+	fi; \
+	printf '    <item>\n      <title>Version %s</title>\n      <pubDate>%s</pubDate>\n      <sparkle:version>%s</sparkle:version>\n      <sparkle:shortVersionString>%s</sparkle:shortVersionString>\n      <enclosure url="%s" sparkle:edSignature="%s" length="%s" type="application/octet-stream" />\n    </item>\n' \
+		"$$VERSION" "$$PUB_DATE" "$$VERSION" "$$VERSION" "$$DOWNLOAD_URL" "$$ED_SIGNATURE" "$$FILE_LENGTH" >> "$$APPCAST_FILE.tmp"; \
+	printf '  </channel>\n</rss>\n' >> "$$APPCAST_FILE.tmp"; \
+	mv "$$APPCAST_FILE.tmp" "$$APPCAST_FILE"; \
+	echo "Appcast updated at $$APPCAST_FILE"; \
+	echo ""; \
+	gh release create "$$TAG" "$$DMG" \
+		--repo "$(GITHUB_REPO)" \
+		--title "PrettyShot $$VERSION" \
+		--generate-notes; \
+	echo ""; \
+	echo "Done! GitHub Release $$TAG created."; \
+	echo "Remember to deploy your website to publish the appcast."
 
 clean:
 	@rm -rf "$(DERIVED_DATA_PATH)"

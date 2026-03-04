@@ -151,11 +151,24 @@ public struct EditorScreen: View {
     private var macOSWindowToolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
             Button {
+                NotificationCenter.default.post(name: .showFeatureRequests, object: nil)
+            } label: {
+                Image(systemName: "lightbulb")
+            }
+            .controlSize(.regular)
+            .help("Feature Requests")
+            .padding(.leading, 6)
+
+            Rectangle()
+                .fill(.quaternary)
+                .frame(width: 1, height: 16)
+
+            Button {
                 viewModel.undo()
             } label: {
                 Image(systemName: "arrow.uturn.backward")
             }
-            .controlSize(.small)
+            .controlSize(.regular)
             .disabled(!viewModel.canUndo)
             .help("Undo")
 
@@ -164,18 +177,23 @@ public struct EditorScreen: View {
             } label: {
                 Image(systemName: "arrow.uturn.forward")
             }
-            .controlSize(.small)
+            .controlSize(.regular)
             .disabled(!viewModel.canRedo)
             .help("Redo")
+
+            Rectangle()
+                .fill(.quaternary)
+                .frame(width: 1, height: 16)
 
             Button {
                 showingExportSheet = true
             } label: {
                 Image(systemName: "square.and.arrow.down")
             }
-            .controlSize(.small)
+            .controlSize(.regular)
             .disabled(viewModel.document == nil)
             .help("Save")
+            .padding(.trailing, 6)
         }
     }
 

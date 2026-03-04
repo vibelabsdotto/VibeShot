@@ -78,6 +78,7 @@ private struct EditorWindowRootView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @AppStorage("showWelcomeOnLaunch") private var showWelcomeOnLaunch = true
     @State private var showOnboarding = false
+    @State private var showingFeatureRequests = false
 
     var body: some View {
         EditorScreen()
@@ -93,6 +94,25 @@ private struct EditorWindowRootView: View {
                 if !hasCompletedOnboarding || showWelcomeOnLaunch {
                     showOnboarding = true
                 }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .showFeatureRequests)) { _ in
+                showingFeatureRequests = true
+            }
+            .sheet(isPresented: $showingFeatureRequests) {
+                FeaturamaView(
+                    accentColor: .accentColor,
+                    colorScheme: .dark,
+                    theme: FeaturamaThemeOverrides(
+                        background: Color(red: 0.098, green: 0.098, blue: 0.098),
+                        card: Color(red: 0.125, green: 0.125, blue: 0.125),
+                        secondary: Color(red: 0.165, green: 0.165, blue: 0.165),
+                        accentForeground: .white,
+                        border: Color(red: 0.149, green: 0.149, blue: 0.149),
+                        gray100: Color(red: 0.165, green: 0.165, blue: 0.165)
+                    )
+                )
+                .frame(width: 500, height: 550)
+                .preferredColorScheme(.dark)
             }
             .sheet(isPresented: $showOnboarding) {
                 OnboardingView {
