@@ -10,6 +10,7 @@ public struct StylingOptions: Sendable, Hashable {
     public var padding: EdgePadding
     public var aspectRatio: AspectRatio?
     public var showWatermark: Bool
+    public var noiseIntensity: CGFloat
 
     public init(
         background: CanvasBackground = .solidColor(.white),
@@ -18,7 +19,8 @@ public struct StylingOptions: Sendable, Hashable {
         deviceFrame: DeviceFrame? = nil,
         padding: EdgePadding = .default,
         aspectRatio: AspectRatio? = nil,
-        showWatermark: Bool = true
+        showWatermark: Bool = true,
+        noiseIntensity: CGFloat = 0.0
     ) {
         self.background = background
         self.cornerRadius = cornerRadius
@@ -27,6 +29,7 @@ public struct StylingOptions: Sendable, Hashable {
         self.padding = padding
         self.aspectRatio = aspectRatio
         self.showWatermark = showWatermark
+        self.noiseIntensity = noiseIntensity
     }
 
     public static let `default` = StylingOptions()
@@ -909,40 +912,50 @@ public struct StylePreset: Sendable, Hashable, Identifiable {
         // Phone presets
         StylePreset(id: "phone_ocean", name: "Ocean", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.oceanBlue)),
         StylePreset(id: "phone_sunset", name: "Sunset", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.sunset)),
-        StylePreset(id: "phone_cottoncandy", name: "Cotton Candy", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.cottonCandy)),
+        StylePreset(id: "phone_purple", name: "Purple", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.purple)),
+        StylePreset(id: "phone_tropical", name: "Tropical", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.tropical)),
+        StylePreset(id: "phone_aurora", name: "Aurora", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.aurora)),
+        StylePreset(id: "phone_ember", name: "Ember", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.ember)),
+        StylePreset(id: "phone_neonpulse", name: "Neon Pulse", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.neonPulse)),
+        StylePreset(id: "phone_solarflare", name: "Solar Flare", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.solarFlare)),
+        StylePreset(id: "phone_citrus", name: "Citrus", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.citrus)),
+        StylePreset(id: "phone_goldenhour", name: "Golden Hour", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.goldenHour)),
+        StylePreset(id: "phone_dusk", name: "Dusk", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.dusk)),
         StylePreset(id: "phone_coralreef", name: "Coral Reef", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.coralReef)),
-        StylePreset(id: "phone_midnight", name: "Midnight", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.midnightBlue)),
-        StylePreset(id: "phone_blossom", name: "Blossom", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.blossom)),
-        StylePreset(id: "phone_galaxy", name: "Galaxy", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.galaxy)),
+        StylePreset(id: "phone_electric", name: "Electric", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.electric)),
         StylePreset(id: "phone_cyberpunk", name: "Cyberpunk", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.cyberPunk)),
-        // Phone with aspect ratios
-        StylePreset(id: "phone_neonpulse_story", name: "Neon Story", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.neonPulse), aspectRatio: .portrait9x16),
-        StylePreset(id: "phone_twilight_story", name: "Twilight Story", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.twilight), aspectRatio: .portrait9x16),
-        StylePreset(id: "phone_aurora_45", name: "Aurora Post", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.aurora), aspectRatio: .portrait4x5),
-        StylePreset(id: "phone_bubblegum_45", name: "Bubblegum Post", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.bubblegum), aspectRatio: .portrait4x5),
-        StylePreset(id: "phone_electric_sq", name: "Electric Square", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.electric), aspectRatio: .square),
-        StylePreset(id: "phone_rainbow_sq", name: "Rainbow Square", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.rainbow), aspectRatio: .square),
-        StylePreset(id: "phone_lagoon_34", name: "Lagoon Portrait", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.lagoon), aspectRatio: .portrait3x4),
-        StylePreset(id: "phone_velvet_34", name: "Velvet Portrait", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.velvet), aspectRatio: .portrait3x4),
+        StylePreset(id: "phone_toxicgreen", name: "Toxic Green", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.toxicGreen)),
+        StylePreset(id: "phone_rainbow", name: "Rainbow", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.rainbow)),
+        StylePreset(id: "phone_twilight", name: "Twilight", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.twilight)),
+        // Phone with aspect ratios (additional picks)
+        StylePreset(id: "phone_midnight_story", name: "Midnight Story", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.midnightBlue), aspectRatio: .portrait9x16),
+        StylePreset(id: "phone_cottoncandy_post", name: "Cotton Candy Post", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.cottonCandy), aspectRatio: .portrait4x5),
+        StylePreset(id: "phone_galaxy_sq", name: "Galaxy Square", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.galaxy), aspectRatio: .square),
+        StylePreset(id: "phone_glacierblue_34", name: "Glacier Portrait", deviceFrame: DeviceFrame(type: .phone), background: .gradient(.glacierBlue), aspectRatio: .portrait3x4),
 
         // Mac presets
-        StylePreset(id: "mac_aurora", name: "Aurora", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.aurora)),
         StylePreset(id: "mac_ocean", name: "Ocean", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.oceanBlue)),
-        StylePreset(id: "mac_moonstone", name: "Moonstone", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.moonstone)),
-        StylePreset(id: "mac_obsidian", name: "Obsidian", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.obsidian)),
-        StylePreset(id: "mac_lavender", name: "Lavender", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.lavender)),
-        StylePreset(id: "mac_sahara", name: "Sahara", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.sahara)),
-        StylePreset(id: "mac_charcoal", name: "Charcoal", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.charcoal)),
-        StylePreset(id: "mac_chrome", name: "Chrome", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.chrome)),
-        // Mac with aspect ratios
-        StylePreset(id: "mac_slate_169", name: "Slate Wide", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.slate), aspectRatio: .landscape16x9),
-        StylePreset(id: "mac_stormcloud_169", name: "Storm Wide", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.stormCloud), aspectRatio: .landscape16x9),
-        StylePreset(id: "mac_forest_43", name: "Forest Classic", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.forest), aspectRatio: .landscape4x3),
-        StylePreset(id: "mac_prism_43", name: "Prism Classic", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.prism), aspectRatio: .landscape4x3),
-        StylePreset(id: "mac_neonnight_sq", name: "Neon Square", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.neonNight), aspectRatio: .square),
-        StylePreset(id: "mac_cloudnine_sq", name: "Cloud Square", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.cloudNine), aspectRatio: .square),
-        StylePreset(id: "mac_ember_169", name: "Ember Wide", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.ember), aspectRatio: .landscape16x9),
-        StylePreset(id: "mac_glacierblue_43", name: "Glacier Classic", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.glacierBlue), aspectRatio: .landscape4x3),
+        StylePreset(id: "mac_sunset", name: "Sunset", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.sunset)),
+        StylePreset(id: "mac_purple", name: "Purple", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.purple)),
+        StylePreset(id: "mac_tropical", name: "Tropical", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.tropical)),
+        StylePreset(id: "mac_aurora", name: "Aurora", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.aurora)),
+        StylePreset(id: "mac_ember", name: "Ember", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.ember)),
+        StylePreset(id: "mac_neonpulse", name: "Neon Pulse", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.neonPulse)),
+        StylePreset(id: "mac_solarflare", name: "Solar Flare", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.solarFlare)),
+        StylePreset(id: "mac_citrus", name: "Citrus", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.citrus)),
+        StylePreset(id: "mac_goldenhour", name: "Golden Hour", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.goldenHour)),
+        StylePreset(id: "mac_dusk", name: "Dusk", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.dusk)),
+        StylePreset(id: "mac_coralreef", name: "Coral Reef", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.coralReef)),
+        StylePreset(id: "mac_electric", name: "Electric", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.electric)),
+        StylePreset(id: "mac_cyberpunk", name: "Cyberpunk", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.cyberPunk)),
+        StylePreset(id: "mac_toxicgreen", name: "Toxic Green", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.toxicGreen)),
+        StylePreset(id: "mac_rainbow", name: "Rainbow", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.rainbow)),
+        StylePreset(id: "mac_twilight", name: "Twilight", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.twilight)),
+        // Mac with aspect ratios (additional picks)
+        StylePreset(id: "mac_midnight_169", name: "Midnight Wide", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.midnightBlue), aspectRatio: .landscape16x9),
+        StylePreset(id: "mac_cottoncandy_43", name: "Cotton Candy Classic", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.cottonCandy), aspectRatio: .landscape4x3),
+        StylePreset(id: "mac_galaxy_sq", name: "Galaxy Square", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.galaxy), aspectRatio: .square),
+        StylePreset(id: "mac_glacierblue_169", name: "Glacier Wide", deviceFrame: DeviceFrame(type: .mac), background: .gradient(.glacierBlue), aspectRatio: .landscape16x9),
     ]
 
     public enum Category: String, CaseIterable {
