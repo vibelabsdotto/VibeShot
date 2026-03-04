@@ -23,6 +23,9 @@ struct PrettyShotApp: App {
                 .onReceive(NotificationCenter.default.publisher(for: .showFeatureRequests)) { _ in
                     showingFeatureRequests = true
                 }
+                .onReceive(NotificationCenter.default.publisher(for: .resetOnboarding)) { _ in
+                    hasCompletedOnboarding = false
+                }
                 .sheet(isPresented: $showingFeatureRequests) {
                     FeaturamaView(
                         accentColor: .accentColor,

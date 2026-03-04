@@ -99,6 +99,7 @@ private struct OnboardingPageView: View {
             Spacer()
             Spacer()
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -234,7 +235,11 @@ private struct OnboardingPermissionPageView: View {
 public struct OnboardingView: View {
     @State private var currentPage = 0
     @State private var permissionState: PermissionState = .notRequested
+    #if os(iOS)
+    private let steps = OnboardingStep.allCases.filter { $0 != .permissions }
+    #else
     private let steps = OnboardingStep.allCases
+    #endif
     private let onComplete: () -> Void
 
     public init(onComplete: @escaping () -> Void) {
@@ -308,7 +313,9 @@ public struct OnboardingView: View {
         }
         .background(Theme.Colors.background.ignoresSafeArea())
         .onAppear {
+            #if os(macOS)
             checkExistingPermission()
+            #endif
         }
     }
 

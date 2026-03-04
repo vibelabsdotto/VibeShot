@@ -326,6 +326,17 @@ public struct EditorScreen: View {
                         } label: {
                             Label("App bewerten", systemImage: "star")
                         }
+
+                        #if DEBUG
+                        Divider()
+
+                        Button {
+                            UserDefaults.standard.set(false, forKey: "hasCompletedOnboarding")
+                            NotificationCenter.default.post(name: .resetOnboarding, object: nil)
+                        } label: {
+                            Label("Onboarding neu starten", systemImage: "arrow.counterclockwise")
+                        }
+                        #endif
                     } label: {
                         Image(systemName: "ellipsis.circle")
                     }
@@ -527,6 +538,7 @@ public struct EditorScreen: View {
 
 public extension Notification.Name {
     static let showFeatureRequests = Notification.Name("showFeatureRequests")
+    static let resetOnboarding = Notification.Name("resetOnboarding")
 }
 
 #Preview {
