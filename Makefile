@@ -17,7 +17,13 @@ MAC_INSTALL_PATH := /Applications/$(MAC_APP_NAME).app
 DEVICE_ID ?=
 DEVELOPMENT_TEAM ?= ZY92V7S3F6
 
-.PHONY: bootstrap gen doctor test dev dev-mac dev-ios-device clean
+SPARKLE_BIN := .build/artifacts/sparkle/Sparkle/bin
+RELEASE_DIR := build/releases
+APPCAST_URL_PREFIX := https://maxmannstein.com/apps/prettyshot/
+WEBSITE_APPCAST_PATH := /Users/maxmannstein/Coding/PersonalWebsite/public/apps/prettyshot
+EXPORT_OPTIONS_MAC := build/ExportOptionsMac.plist
+
+.PHONY: bootstrap gen doctor test dev dev-mac dev-ios-device release-mac appcast clean
 
 bootstrap:
 	@command -v xcodebuild >/dev/null || { echo "error: xcodebuild not found"; exit 1; }
@@ -92,6 +98,39 @@ dev-ios-device: gen
 	fi; \
 	xcrun devicectl device install app --device "$$SELECTED_DEVICE_ID" "$$APP_PATH"; \
 	xcrun devicectl device process launch --device "$$SELECTED_DEVICE_ID" "$(IOS_BUNDLE_ID)"
+
+release-mac: gen
+	@mkdir -p "$(RELEASE_DIR)"
+	xcodebuild archive \
+		-project "$(PROJECT_FILE)" \
+		-scheme "$(MAC_SCHEME)" \
+		-configuration Release \
+		-archivePath build/PrettyShotMac.xcarchive \
+		DEVELOPMENT_TEAM="$(DEVELOPMENT_TEAM)"
+	xcodebuild -exportArchive \
+		-archivePath build/PrettyShotMac.xcarchive \
+		-exportPath build/export-mac \
+		-exportOptionsPlist "$(EXPORT_OPTIONS_MAC)"
+	@set -e; \
+	VERSION=$$(defaults read "$$(pwd)/build/export-mac/$(MAC_APP_NAME).app/Contents/Info" CFBundleShortVersionString); \
+	DMG_NAME="PrettyShot-$$VERSION.dmg"; \
+	rm -rf build/dmg-staging && mkdir -p build/dmg-staging; \
+	cp -R "build/export-mac/$(MAC_APP_NAME).app" build/dmg-staging/PrettyShot.app; \
+	ln -s /Applications build/dmg-staging/Applications; \
+	hdiutil create -volname "PrettyShot" -srcfolder build/dmg-staging -ov -format UDZO "$(RELEASE_DIR)/$$DMG_NAME"; \
+	echo "Created $(RELEASE_DIR)/$$DMG_NAME (v$$VERSION)"
+
+appcast:
+	@if [[ ! -d "$(RELEASE_DIR)" ]] || [[ -z "$$(ls $(RELEASE_DIR)/*.dmg 2>/dev/null)" ]]; then \
+		echo "error: no DMGs found in $(RELEASE_DIR). Run 'make release-mac' first."; \
+		exit 1; \
+	fi
+	$(SPARKLE_BIN)/generate_appcast \
+		--download-url-prefix "$(APPCAST_URL_PREFIX)" \
+		"$(RELEASE_DIR)"
+	@mkdir -p "$(WEBSITE_APPCAST_PATH)"
+	@cp "$(RELEASE_DIR)/appcast.xml" "$(WEBSITE_APPCAST_PATH)/appcast.xml"
+	@echo "Appcast updated and copied to website"
 
 clean:
 	@rm -rf "$(DERIVED_DATA_PATH)"
