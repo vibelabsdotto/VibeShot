@@ -197,8 +197,8 @@ public actor DeviceFrameService {
         // Uses a standard width; screenshot is scaled to fit
         registry[.mac] = FrameMetadata(
             type: .mac,
-            frameSize: CGSize(width: 1500, height: 970),
-            screenRect: CGRect(x: 0, y: 32, width: 1500, height: 938),
+            frameSize: CGSize(width: 1500, height: 988),
+            screenRect: CGRect(x: 0, y: 50, width: 1500, height: 938),
             cornerRadius: 10,
             bodyCornerRadius: 10
         )

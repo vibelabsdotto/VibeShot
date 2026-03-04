@@ -86,7 +86,7 @@ struct PhoneFrameRenderer: DeviceFrameRenderer {
 /// Renders a macOS-style window frame with a title bar containing three colored dots.
 struct MacFrameRenderer: DeviceFrameRenderer {
 
-    private let titleBarHeight: CGFloat = 32
+    private let titleBarHeight: CGFloat = 50
 
     func drawBody(
         in context: CGContext,
