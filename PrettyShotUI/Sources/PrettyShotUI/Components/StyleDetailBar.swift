@@ -62,7 +62,12 @@ struct StyleDetailBar: View {
     private var presetsRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Theme.Dimensions.smallSpacing) {
-                ForEach(StylePreset.presets) { preset in
+                #if os(macOS)
+                let orderedPresets = StylePreset.presets(for: .mac) + StylePreset.presets(for: .phone)
+                #else
+                let orderedPresets = StylePreset.presets
+                #endif
+                ForEach(orderedPresets) { preset in
                     Button {
                         viewModel.applyStylePreset(preset)
                     } label: {

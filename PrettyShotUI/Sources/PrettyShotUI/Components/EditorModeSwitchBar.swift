@@ -42,6 +42,7 @@ struct EditorModeSwitchBar: View {
                     .fill(isActive ? Theme.Colors.accent : Color.clear)
             )
             .foregroundStyle(isActive ? Theme.Colors.accentForeground : Theme.Colors.tabBarInactive)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
