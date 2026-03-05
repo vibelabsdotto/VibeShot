@@ -10,7 +10,7 @@ IOS_APP_NAME := PrettyShot
 IOS_BUNDLE_ID := com.prettyshot.app
 
 MAC_SCHEME := PrettyShotMac
-MAC_APP_NAME := PrettyShotMac
+MAC_APP_NAME := PrettyShot
 MAC_BUNDLE_ID := com.prettyshot.mac
 MAC_INSTALL_PATH := /Applications/$(MAC_APP_NAME).app
 
@@ -22,6 +22,10 @@ RELEASE_DIR := build/releases
 GITHUB_REPO := MaxMa04/PrettyShot
 WEBSITE_APPCAST_PATH := /Users/maxmannstein/Coding/PersonalWebsite/public/apps/prettyshot
 EXPORT_OPTIONS_MAC := build/ExportOptionsMac.plist
+
+APPLE_KEY_ID ?= $(shell python3 -c "import json; print(json.load(open('$(HOME)/.max_dev_config.json'))['apple_key_id'])" 2>/dev/null)
+APPLE_ISSUER_ID ?= $(shell python3 -c "import json; print(json.load(open('$(HOME)/.max_dev_config.json'))['apple_issuer_id'])" 2>/dev/null)
+APPLE_KEY_PATH ?= $(shell python3 -c "import json; print(json.load(open('$(HOME)/.max_dev_config.json'))['apple_key_path'])" 2>/dev/null)
 
 .PHONY: bootstrap gen doctor test dev dev-mac dev-ios-device release-mac publish-mac clean
 
@@ -105,6 +109,7 @@ release-mac: gen
 		-project "$(PROJECT_FILE)" \
 		-scheme "$(MAC_SCHEME)" \
 		-configuration Release \
+		-destination "platform=macOS" \
 		-archivePath build/PrettyShotMac.xcarchive \
 		DEVELOPMENT_TEAM="$(DEVELOPMENT_TEAM)"
 	xcodebuild -exportArchive \
@@ -113,28 +118,36 @@ release-mac: gen
 		-exportOptionsPlist "$(EXPORT_OPTIONS_MAC)"
 	@set -e; \
 	VERSION=$$(defaults read "$$(pwd)/build/export-mac/$(MAC_APP_NAME).app/Contents/Info" CFBundleShortVersionString); \
-	DMG_NAME="PrettyShot-$$VERSION.dmg"; \
 	rm -rf build/dmg-staging && mkdir -p build/dmg-staging; \
 	cp -R "build/export-mac/$(MAC_APP_NAME).app" build/dmg-staging/PrettyShot.app; \
 	ln -s /Applications build/dmg-staging/Applications; \
-	hdiutil create -volname "PrettyShot" -srcfolder build/dmg-staging -ov -format UDZO "$(RELEASE_DIR)/$$DMG_NAME"; \
-	echo "Created $(RELEASE_DIR)/$$DMG_NAME (v$$VERSION)"
+	hdiutil create -volname "PrettyShot" -srcfolder build/dmg-staging -ov -format UDZO "$(RELEASE_DIR)/PrettyShot.dmg"; \
+	echo "Created $(RELEASE_DIR)/PrettyShot.dmg (v$$VERSION)"; \
+	echo ""; \
+	echo "Notarizing..."; \
+	xcrun notarytool submit "$(RELEASE_DIR)/PrettyShot.dmg" \
+		--key "$(APPLE_KEY_PATH)" \
+		--key-id "$(APPLE_KEY_ID)" \
+		--issuer "$(APPLE_ISSUER_ID)" \
+		--wait; \
+	xcrun stapler staple "$(RELEASE_DIR)/PrettyShot.dmg"; \
+	echo "Notarization complete."
 
 publish-mac:
 	@set -e; \
-	DMG=$$(ls -t $(RELEASE_DIR)/PrettyShot-*.dmg 2>/dev/null | head -1); \
-	if [[ -z "$$DMG" ]]; then \
-		echo "error: no DMG found in $(RELEASE_DIR). Run 'make release-mac' first."; \
+	DMG="$(RELEASE_DIR)/PrettyShot.dmg"; \
+	if [[ ! -f "$$DMG" ]]; then \
+		echo "error: no DMG found at $$DMG. Run 'make release-mac' first."; \
 		exit 1; \
 	fi; \
-	VERSION=$$(echo "$$DMG" | sed 's/.*PrettyShot-\(.*\)\.dmg/\1/'); \
+	VERSION=$$(defaults read "$$(pwd)/build/export-mac/$(MAC_APP_NAME).app/Contents/Info" CFBundleShortVersionString); \
 	TAG="v$$VERSION"; \
 	echo "Publishing PrettyShot $$VERSION..."; \
 	echo ""; \
 	SIGNATURE=$$($(SPARKLE_BIN)/sign_update "$$DMG" 2>&1); \
 	ED_SIGNATURE=$$(echo "$$SIGNATURE" | grep 'sparkle:edSignature=' | sed 's/.*sparkle:edSignature="\([^"]*\)".*/\1/'); \
 	FILE_LENGTH=$$(echo "$$SIGNATURE" | grep 'length=' | sed 's/.*length="\([^"]*\)".*/\1/'); \
-	DOWNLOAD_URL="https://github.com/$(GITHUB_REPO)/releases/download/$$TAG/PrettyShot-$$VERSION.dmg"; \
+	DOWNLOAD_URL="https://github.com/$(GITHUB_REPO)/releases/download/$$TAG/PrettyShot.dmg"; \
 	PUB_DATE=$$(date -R); \
 	echo "  Version: $$VERSION"; \
 	echo "  Tag: $$TAG"; \

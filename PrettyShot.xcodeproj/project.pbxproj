@@ -470,7 +470,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.prettyshot.mac;
-				PRODUCT_NAME = PrettyShotMac;
+				PRODUCT_NAME = PrettyShot;
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.9;
 			};
@@ -547,7 +547,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.prettyshot.mac;
-				PRODUCT_NAME = PrettyShotMac;
+				PRODUCT_NAME = PrettyShot;
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.9;
 			};
@@ -678,7 +678,7 @@
 			repositoryURL = "https://github.com/featurama-app/featurama-swift.git";
 			requirement = {
 				kind = exactVersion;
-				version = 0.1.2;
+				version = 0.3.0;
 			};
 		};
 		F1CB498AA86BB210E694F9C3 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {

@@ -25,6 +25,10 @@ public struct EditorScreen: View {
     #if os(macOS)
     @State private var localKeyMonitor: Any?
     @State private var notificationObservers: [NSObjectProtocol] = []
+    @State private var toastMessage: ToastMessage?
+    @State private var showingExportSettings = false
+    @State private var settingsFormat: String = UserDefaults.standard.string(forKey: ExportPreferences.defaultExportFormatKey) ?? "png"
+    @State private var settingsQuality: Double = UserDefaults.standard.object(forKey: ExportPreferences.defaultExportQualityKey) as? Double ?? 1.0
     #endif
 
     public init() {}
@@ -78,6 +82,9 @@ public struct EditorScreen: View {
         .tint(.accentColor)
         .toolbar {
             macOSWindowToolbar
+        }
+        .overlay {
+            ToastOverlay(toast: $toastMessage)
         }
         .sheet(isPresented: $showingExportSheet) {
             ExportSheet(viewModel: viewModel)
@@ -144,12 +151,44 @@ public struct EditorScreen: View {
             }
         }
 
-        notificationObservers = [loadObserver, exportObserver, undoObserver, redoObserver]
+        let quickSaveObserver = NotificationCenter.default.addObserver(
+            forName: Notification.Name("quickSave"),
+            object: nil,
+            queue: .main
+        ) { _ in
+            Task { @MainActor in
+                await quickSave()
+            }
+        }
+
+        let quickCopyObserver = NotificationCenter.default.addObserver(
+            forName: Notification.Name("quickCopy"),
+            object: nil,
+            queue: .main
+        ) { _ in
+            Task { @MainActor in
+                await quickCopy()
+            }
+        }
+
+        notificationObservers = [loadObserver, exportObserver, undoObserver, redoObserver, quickSaveObserver, quickCopyObserver]
     }
 
     @ToolbarContentBuilder
     private var macOSWindowToolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
+            Button {
+                showingExportSettings.toggle()
+            } label: {
+                Image(systemName: "gear")
+            }
+            .controlSize(.regular)
+            .help("Export Settings")
+            .popover(isPresented: $showingExportSettings) {
+                exportSettingsPopover
+            }
+            .padding(.leading, 6)
+
             Button {
                 NotificationCenter.default.post(name: .showFeatureRequests, object: nil)
             } label: {
@@ -157,7 +196,6 @@ public struct EditorScreen: View {
             }
             .controlSize(.regular)
             .help("Feature Requests")
-            .padding(.leading, 6)
 
             Rectangle()
                 .fill(.quaternary)
@@ -194,6 +232,77 @@ public struct EditorScreen: View {
             .disabled(viewModel.document == nil)
             .help("Save")
             .padding(.trailing, 6)
+        }
+    }
+
+    private var exportSettingsPopover: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Export Defaults")
+                .font(.headline)
+
+            Picker("Format", selection: $settingsFormat) {
+                Text("PNG").tag("png")
+                Text("JPEG").tag("jpeg")
+                Text("HEIC").tag("heic")
+            }
+            .pickerStyle(.segmented)
+
+            if settingsFormat != "png" {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text("Quality")
+                        Spacer()
+                        Text("\(Int(settingsQuality * 100))%")
+                            .foregroundStyle(Theme.Colors.secondaryText)
+                    }
+                    Slider(value: $settingsQuality, in: 0.1...1.0)
+                }
+            }
+        }
+        .padding(16)
+        .frame(width: 240)
+        .onChange(of: settingsFormat) { _, _ in
+            saveExportSettings()
+        }
+        .onChange(of: settingsQuality) { _, _ in
+            saveExportSettings()
+        }
+    }
+
+    private func saveExportSettings() {
+        let format = ExportFormat(rawValue: settingsFormat) ?? .png
+        ExportPreferences().saveDefaultExportOptions(format: format, quality: CGFloat(settingsQuality))
+    }
+
+    @MainActor
+    private func quickSave() async {
+        guard viewModel.document != nil else { return }
+
+        let options = ExportPreferences().loadDefaultExportOptions()
+        do {
+            let result = try await viewModel.export(options: options)
+            let panel = NSSavePanel()
+            panel.allowedContentTypes = [result.format.utType]
+            panel.nameFieldStringValue = "PrettyShot-\(UUID().uuidString.prefix(8)).\(result.format.fileExtension)"
+
+            if panel.runModal() == .OK, let url = panel.url {
+                try result.data.write(to: url)
+                toastMessage = ToastMessage(message: "Saved!")
+            }
+        } catch {
+            toastMessage = ToastMessage(message: "Save failed", icon: "xmark.circle.fill")
+        }
+    }
+
+    @MainActor
+    private func quickCopy() async {
+        guard viewModel.document != nil else { return }
+
+        do {
+            try await viewModel.copyToClipboard()
+            toastMessage = ToastMessage(message: "Copied!")
+        } catch {
+            toastMessage = ToastMessage(message: "Copy failed", icon: "xmark.circle.fill")
         }
     }
 

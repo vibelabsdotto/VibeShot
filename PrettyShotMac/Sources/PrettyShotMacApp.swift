@@ -98,6 +98,10 @@ private struct EditorWindowRootView: View {
             .onReceive(NotificationCenter.default.publisher(for: .showFeatureRequests)) { _ in
                 showingFeatureRequests = true
             }
+            .onReceive(NotificationCenter.default.publisher(for: .resetOnboarding)) { _ in
+                hasCompletedOnboarding = false
+                showOnboarding = true
+            }
             .sheet(isPresented: $showingFeatureRequests) {
                 FeaturamaView(
                     accentColor: .accentColor,
@@ -192,11 +196,33 @@ struct PrettyShotMacApp: App {
             CommandGroup(after: .newItem) {
                 Divider()
 
-                Button("Save...") {
-                    NotificationCenter.default.post(name: .showExportSheet, object: nil)
+                Button("Save") {
+                    NotificationCenter.default.post(name: .quickSave, object: nil)
                 }
                 .keyboardShortcut("s", modifiers: .command)
+
+                Button("Copy to Clipboard") {
+                    NotificationCenter.default.post(name: .quickCopy, object: nil)
+                }
+                .keyboardShortcut("c", modifiers: .command)
+
+                Divider()
+
+                Button("Export...") {
+                    NotificationCenter.default.post(name: .showExportSheet, object: nil)
+                }
+                .keyboardShortcut("e", modifiers: .command)
             }
+
+            #if DEBUG
+            CommandGroup(after: .help) {
+                Divider()
+
+                Button("Reset Onboarding") {
+                    NotificationCenter.default.post(name: .resetOnboarding, object: nil)
+                }
+            }
+            #endif
         }
 
         Settings {
@@ -310,6 +336,8 @@ extension Notification.Name {
     static let showExportSheet = Notification.Name("showExportSheet")
     static let undoInEditor = Notification.Name("undoInEditor")
     static let redoInEditor = Notification.Name("redoInEditor")
+    static let quickSave = Notification.Name("quickSave")
+    static let quickCopy = Notification.Name("quickCopy")
 }
 
 // MARK: - Keyboard Shortcuts

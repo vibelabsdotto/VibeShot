@@ -21,6 +21,7 @@ private enum OnboardingStep: CaseIterable {
     case style
     case annotate
     case permissions
+    case shortcut
 
     var iconName: String {
         switch self {
@@ -33,6 +34,7 @@ private enum OnboardingStep: CaseIterable {
             #else
             return "rectangle.dashed.badge.record"
             #endif
+        case .shortcut:    return "keyboard"
         }
     }
 
@@ -47,6 +49,7 @@ private enum OnboardingStep: CaseIterable {
             #else
             return "Enable Screen Capture"
             #endif
+        case .shortcut:    return "Capture Your First Screenshot"
         }
     }
 
@@ -64,6 +67,8 @@ private enum OnboardingStep: CaseIterable {
             #else
             return "Grant screen recording permission so PrettyShot can capture screenshots directly with a hotkey."
             #endif
+        case .shortcut:
+            return "Press ⌘⇧2 anytime to capture a screenshot and open it directly in PrettyShot. You can change this shortcut later in Settings."
         }
     }
 }
@@ -236,7 +241,7 @@ public struct OnboardingView: View {
     @State private var currentPage = 0
     @State private var permissionState: PermissionState = .notRequested
     #if os(iOS)
-    private let steps = OnboardingStep.allCases.filter { $0 != .permissions }
+    private let steps = OnboardingStep.allCases.filter { $0 != .permissions && $0 != .shortcut }
     #else
     private let steps = OnboardingStep.allCases
     #endif

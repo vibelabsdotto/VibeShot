@@ -369,7 +369,7 @@ public struct ExportSheet: View {
             await MainActor.run {
                 let panel = NSSavePanel()
                 panel.allowedContentTypes = [result.format.utType]
-                panel.nameFieldStringValue = "PrettyShot.\(result.format.fileExtension)"
+                panel.nameFieldStringValue = "PrettyShot-\(UUID().uuidString.prefix(8)).\(result.format.fileExtension)"
 
                 if panel.runModal() == .OK, let url = panel.url {
                     do {

@@ -18,7 +18,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "1.16.1"),
-        .package(url: "https://github.com/featurama-app/featurama-swift.git", exact: "0.1.2"),
+        .package(url: "https://github.com/featurama-app/featurama-swift.git", exact: "0.3.0"),
         .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.9.0")
     ],
     targets: [

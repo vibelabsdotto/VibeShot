@@ -14,7 +14,7 @@ packages:
     exactVersion: 1.16.1
   FeaturamaSdk:
     url: https://github.com/featurama-app/featurama-swift.git
-    exactVersion: 0.1.2
+    exactVersion: 0.3.0
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     from: 2.9.0
@@ -87,7 +87,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.prettyshot.mac
-        PRODUCT_NAME: PrettyShotMac
+        PRODUCT_NAME: PrettyShot
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_ENTITLEMENTS: PrettyShotMac/PrettyShotMac.entitlements
         INFOPLIST_FILE: PrettyShotMac/Info.plist

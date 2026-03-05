@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/featurama-app/featurama-swift.git",
       "state" : {
-        "revision" : "d901303014e8320871e80532284707751fff2183",
-        "version" : "0.1.2"
+        "revision" : "b23bb7b053496a8793b469c7feabafb9c51db865",
+        "version" : "0.3.0"
       }
     },
     {
