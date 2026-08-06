@@ -18,9 +18,16 @@ final class ScreenshotCaptureService {
         NSApp.hide(nil)
         try? await Task.sleep(nanoseconds: 200_000_000)
 
-        _ = await runInteractiveCaptureProcess()
+        // Remember the pasteboard state before capturing: without this, a
+        // failed or cancelled capture would import a stale clipboard image.
+        let changeCountBefore = NSPasteboard.general.changeCount
+
+        let captureSucceeded = await runInteractiveCaptureProcess()
 
         EditorWindowRouter.shared.focusOrOpenEditorWindow()
+
+        // Only load the clipboard when the capture actually wrote to it.
+        guard captureSucceeded, NSPasteboard.general.changeCount != changeCountBefore else { return }
 
         if let image = await waitForClipboardImage(timeout: 1.5, pollInterval: 0.1) {
             NotificationCenter.default.post(name: .loadImage, object: image)

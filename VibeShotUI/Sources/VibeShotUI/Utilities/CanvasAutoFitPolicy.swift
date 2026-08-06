@@ -24,6 +24,7 @@ enum CanvasAutoFitPolicy {
         )
     }
 
+    @MainActor
     static func triggerKey(for document: ScreenshotDocument?) -> TriggerKey? {
         triggerKey(
             documentID: document?.id,

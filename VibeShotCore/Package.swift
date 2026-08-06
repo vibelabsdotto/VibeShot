@@ -20,6 +20,9 @@ let package = Package(
         .target(
             name: "VibeShotCore",
             dependencies: [],
+            resources: [
+                .process("Resources")
+            ],
             swiftSettings: [
                 .enableExperimentalFeature("StrictConcurrency")
             ]

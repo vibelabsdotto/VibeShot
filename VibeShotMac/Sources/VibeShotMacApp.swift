@@ -237,11 +237,14 @@ struct VibeShotMacApp: App {
         panel.allowedContentTypes = [.image, .png, .jpeg, .heic, .tiff]
         panel.allowsMultipleSelection = false
 
-        if panel.runModal() == .OK,
-           let url = panel.url,
-           let image = NSImage(contentsOf: url) {
-            EditorWindowRouter.shared.focusOrOpenEditorWindow()
-            NotificationCenter.default.post(name: .loadImage, object: image)
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        Task {
+            guard let image = try? await IncomingImageLoader.load(from: url) else { return }
+            await MainActor.run {
+                EditorWindowRouter.shared.focusOrOpenEditorWindow()
+                NotificationCenter.default.post(name: .loadImage, object: image)
+            }
         }
     }
 
@@ -351,6 +354,7 @@ extension KeyboardShortcuts.Name {
 
 // MARK: - Check for Updates
 
+@MainActor
 final class CheckForUpdatesViewModel: ObservableObject {
     @Published var canCheckForUpdates = false
     private let updater: SPUUpdater

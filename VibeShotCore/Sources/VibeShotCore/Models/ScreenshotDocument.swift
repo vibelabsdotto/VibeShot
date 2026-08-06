@@ -10,9 +10,11 @@ public typealias PlatformImage = NSImage
 #endif
 
 /// Represents a screenshot document with all its modifications
-/// Note: This class is designed to be used from the main thread in UI contexts
+/// Note: This class is confined to the main actor (UI contexts). To hand
+/// document state to the render pipeline, create a `DocumentRenderInput`.
+@MainActor
 @Observable
-public final class ScreenshotDocument: Identifiable, @unchecked Sendable {
+public final class ScreenshotDocument: Identifiable {
     public let id: UUID
     public let originalImage: PlatformImage
     public private(set) var annotations: [Annotation]
@@ -65,5 +67,37 @@ public struct RecognizedTextBlock: Identifiable, Sendable, Hashable {
         self.text = text
         self.boundingBox = boundingBox
         self.confidence = confidence
+    }
+}
+
+/// Immutable, value-semantic snapshot of everything the render pipeline needs.
+///
+/// `ScreenshotDocument` is main-actor-confined and mutable; this snapshot is
+/// created on the main actor and then safely handed to the `ImageProcessor`
+/// actor, so rendering never races with UI edits.
+public struct DocumentRenderInput: Sendable {
+    public let originalImage: PlatformImage
+    public let annotations: [Annotation]
+    public let styling: StylingOptions
+    public let recognizedTextBlocks: [RecognizedTextBlock]
+
+    public init(
+        originalImage: PlatformImage,
+        annotations: [Annotation],
+        styling: StylingOptions,
+        recognizedTextBlocks: [RecognizedTextBlock] = []
+    ) {
+        self.originalImage = originalImage
+        self.annotations = annotations
+        self.styling = styling
+        self.recognizedTextBlocks = recognizedTextBlocks
+    }
+
+    @MainActor
+    public init(from document: ScreenshotDocument) {
+        self.originalImage = document.originalImage
+        self.annotations = document.annotations
+        self.styling = document.styling
+        self.recognizedTextBlocks = document.recognizedTextBlocks
     }
 }

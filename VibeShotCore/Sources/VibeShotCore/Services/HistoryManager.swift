@@ -1,8 +1,10 @@
 import Foundation
 
-/// Manages undo/redo history for document changes
+/// Manages undo/redo history for document changes.
+/// Confined to the main actor: it is only used from `EditorViewModel`.
+@MainActor
 @Observable
-public final class HistoryManager<State: Sendable & Equatable>: @unchecked Sendable {
+public final class HistoryManager<State: Sendable & Equatable> {
 
     // MARK: - Types
 
@@ -132,6 +134,7 @@ public struct DocumentSnapshot: Sendable, Equatable {
         self.styling = styling
     }
 
+    @MainActor
     public init(from document: ScreenshotDocument) {
         self.annotations = document.annotations
         self.styling = document.styling

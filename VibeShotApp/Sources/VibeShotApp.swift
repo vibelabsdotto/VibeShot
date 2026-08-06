@@ -102,13 +102,7 @@ struct VibeShotApp: App {
     @MainActor
     private func loadImage(from url: URL, logErrors: Bool = true) async -> Bool {
         do {
-            let data = try Data(contentsOf: url)
-            guard let image = PlatformImage(data: data) else {
-                if logErrors {
-                    print("Failed to decode image data from URL: \(url)")
-                }
-                return false
-            }
+            let image = try await IncomingImageLoader.load(from: url)
             await viewModel.loadScreenshot(image)
             return true
         } catch {

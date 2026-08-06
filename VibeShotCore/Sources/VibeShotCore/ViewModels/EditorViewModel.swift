@@ -40,7 +40,6 @@ public final class EditorViewModel {
     private let imageProcessor: ImageProcessor
     private let ocrService: OCRService
     private let exportService: ExportService
-    private let deviceFrameService: DeviceFrameService
     private let defaultsStore: EditorDefaultsStoring
 
     // MARK: - Private State
@@ -53,13 +52,11 @@ public final class EditorViewModel {
         imageProcessor: ImageProcessor = ImageProcessor(),
         ocrService: OCRService = OCRService(),
         exportService: ExportService = ExportService(),
-        deviceFrameService: DeviceFrameService = DeviceFrameService(),
         defaultsStore: EditorDefaultsStoring = UserDefaultsEditorDefaultsStore()
     ) {
         self.imageProcessor = imageProcessor
         self.ocrService = ocrService
         self.exportService = exportService
-        self.deviceFrameService = deviceFrameService
         self.defaultsStore = defaultsStore
 
         let defaults = defaultsStore.loadDefaults()
@@ -282,7 +279,7 @@ public final class EditorViewModel {
         defer { isProcessing = false }
 
         let result = try await exportService.exportDocument(
-            document,
+            DocumentRenderInput(from: document),
             using: imageProcessor,
             options: options
         )
@@ -299,7 +296,7 @@ public final class EditorViewModel {
         isProcessing = true
         defer { isProcessing = false }
 
-        let processedImage = try await imageProcessor.processDocument(document)
+        let processedImage = try await imageProcessor.processDocument(DocumentRenderInput(from: document))
         try await exportService.copyToClipboard(image: processedImage)
     }
 
@@ -312,7 +309,7 @@ public final class EditorViewModel {
         isProcessing = true
         defer { isProcessing = false }
 
-        let processedImage = try await imageProcessor.processDocument(document)
+        let processedImage = try await imageProcessor.processDocument(DocumentRenderInput(from: document))
         return try await exportService.createTemporaryFile(for: processedImage, options: options)
     }
 
@@ -367,7 +364,7 @@ public final class EditorViewModel {
         }
 
         do {
-            previewImage = try await imageProcessor.processDocument(document)
+            previewImage = try await imageProcessor.processDocument(DocumentRenderInput(from: document))
         } catch {
             errorMessage = error.localizedDescription
         }

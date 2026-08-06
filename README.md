@@ -104,6 +104,21 @@ make test
 make doctor
 ```
 
+### Configuration
+
+VibeShot uses [Featurama](https://github.com/featurama-app/featurama-swift) for in-app feature requests.
+The SDK is configured with a **publishable client key** (safe to ship in the binary and this repo;
+it can only read/post feature requests for this project, like a Crashlytics or Analytics client key).
+To run your own fork, replace the key in `VibeShotApp/Sources/VibeShotApp.swift` and
+`VibeShotMac/Sources/VibeShotMacApp.swift` with your own Featurama project key.
+
+### Localization
+
+User-facing strings are extracted into String Catalogs (`Localizable.xcstrings` in each app's
+`Resources`). To add a language, open the catalog in Xcode, add the language, and translate —
+new `Text`/`String` literals in SwiftUI are collected automatically on build
+(`SWIFT_EMIT_LOC_STRINGS=YES`).
+
 ### Release (macOS)
 
 ```bash

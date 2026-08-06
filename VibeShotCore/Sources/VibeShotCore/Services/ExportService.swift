@@ -89,18 +89,18 @@ public actor ExportService {
         return result
     }
 
-    /// Exports a screenshot document (processes and exports in one step)
+    /// Exports a screenshot render snapshot (processes and exports in one step)
     /// - Parameters:
-    ///   - document: The document to export
+    ///   - input: Immutable snapshot of the document state to export
     ///   - processor: The image processor to use
     ///   - options: Export options
     /// - Returns: Export result
     public func exportDocument(
-        _ document: ScreenshotDocument,
+        _ input: DocumentRenderInput,
         using processor: ImageProcessor,
         options: ExportOptions = .default
     ) async throws -> ExportResult {
-        let processedImage = try await processor.processDocument(document)
+        let processedImage = try await processor.processDocument(input)
         return try await export(image: processedImage, options: options)
     }
 

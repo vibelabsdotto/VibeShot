@@ -615,12 +615,11 @@ public struct EditorScreen: View {
                 guard let data = data, error == nil else { return }
 
                 Task { @MainActor in
-                    if let image = PlatformImage(data: data) {
-                        await viewModel.loadScreenshot(image)
-                        #if os(iOS)
-                        flowState.showEditorIfNeeded(hasDocument: viewModel.document != nil)
-                        #endif
-                    }
+                    guard let image = try? await IncomingImageLoader.load(data: data) else { return }
+                    await viewModel.loadScreenshot(image)
+                    #if os(iOS)
+                    flowState.showEditorIfNeeded(hasDocument: viewModel.document != nil)
+                    #endif
                 }
             }
             return true
@@ -633,13 +632,11 @@ public struct EditorScreen: View {
                       error == nil else { return }
 
                 Task { @MainActor in
-                    if let imageData = try? Data(contentsOf: url),
-                       let image = PlatformImage(data: imageData) {
-                        await viewModel.loadScreenshot(image)
-                        #if os(iOS)
-                        flowState.showEditorIfNeeded(hasDocument: viewModel.document != nil)
-                        #endif
-                    }
+                    guard let image = try? await IncomingImageLoader.load(from: url) else { return }
+                    await viewModel.loadScreenshot(image)
+                    #if os(iOS)
+                    flowState.showEditorIfNeeded(hasDocument: viewModel.document != nil)
+                    #endif
                 }
             }
             return true

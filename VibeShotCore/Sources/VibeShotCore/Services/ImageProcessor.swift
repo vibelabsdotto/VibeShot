@@ -45,36 +45,36 @@ public actor ImageProcessor {
 
     // MARK: - Initialization
 
-    public init() {
-        self.deviceFrameService = DeviceFrameService()
+    public init(deviceFrameService: DeviceFrameService = DeviceFrameService()) {
+        self.deviceFrameService = deviceFrameService
         self.ciContext = CIContext()
     }
 
     // MARK: - Public Methods
 
-    /// Processes a screenshot document and returns the final composited image
-    /// - Parameter document: The screenshot document to process
+    /// Processes a render snapshot and returns the final composited image
+    /// - Parameter input: Immutable snapshot of the document state to render
     /// - Returns: The final processed image
-    public func processDocument(_ document: ScreenshotDocument) async throws -> PlatformImage {
+    public func processDocument(_ input: DocumentRenderInput) async throws -> PlatformImage {
         // 1. Start with the original image
-        guard let cgImage = document.originalImage.cgImageRepresentation else {
+        guard let cgImage = input.originalImage.cgImageRepresentation else {
             throw ProcessingError.invalidImage
         }
 
-        let imageSize = document.originalImage.size
+        let imageSize = input.originalImage.size
 
         // 2. Apply annotations to the screenshot
         let annotatedImage = try await applyAnnotations(
             to: cgImage,
-            annotations: document.annotations,
+            annotations: input.annotations,
             imageSize: imageSize
         )
 
         // 3. Apply corner radius if needed
-        let isMacFrame = document.styling.deviceFrame?.type == .mac
+        let isMacFrame = input.styling.deviceFrame?.type == .mac
         let roundedImage = try applyCornerRadius(
             to: annotatedImage,
-            radius: document.styling.cornerRadius,
+            radius: input.styling.cornerRadius,
             imageSize: imageSize,
             topCornersOnly: false,
             bottomCornersOnly: isMacFrame
@@ -84,7 +84,7 @@ public actor ImageProcessor {
         let framedImage: CGImage
         let framedSize: CGSize
 
-        if let deviceFrame = document.styling.deviceFrame {
+        if let deviceFrame = input.styling.deviceFrame {
             (framedImage, framedSize) = try await applyDeviceFrame(
                 to: roundedImage,
                 frame: deviceFrame,
@@ -99,7 +99,7 @@ public actor ImageProcessor {
         let finalImage = try composeWithBackground(
             image: framedImage,
             imageSize: framedSize,
-            styling: document.styling
+            styling: input.styling
         )
 
         return finalImage
@@ -133,11 +133,11 @@ public actor ImageProcessor {
     ///   - maxDimension: Maximum dimension for the preview
     /// - Returns: Preview image
     public func renderPreview(
-        of document: ScreenshotDocument,
+        of input: DocumentRenderInput,
         maxDimension: CGFloat = 800
     ) async throws -> PlatformImage {
         // For preview, we process at full quality but could optimize later
-        return try await processDocument(document)
+        return try await processDocument(input)
     }
 
     // MARK: - Annotation Application
@@ -792,14 +792,14 @@ public actor ImageProcessor {
         guard width > 0, height > 0 else { return }
 
         let ciContext = CIContext()
-        let noiseFilter = CIFilter(name: "CIRandomGenerator")!
-        guard let noiseImage = noiseFilter.outputImage else { return }
+        guard let noiseFilter = CIFilter(name: "CIRandomGenerator"),
+              let noiseImage = noiseFilter.outputImage else { return }
 
         // Crop to canvas size
         let cropped = noiseImage.cropped(to: CGRect(x: 0, y: 0, width: width, height: height))
 
         // Convert to grayscale and control intensity via alpha
-        let monoFilter = CIFilter(name: "CIColorMatrix")!
+        guard let monoFilter = CIFilter(name: "CIColorMatrix") else { return }
         monoFilter.setValue(cropped, forKey: kCIInputImageKey)
         let alpha = Float(intensity * 0.3) // scale down so slider feels natural
         monoFilter.setValue(CIVector(x: 0, y: 0, z: 0, w: 0), forKey: "inputRVector")
