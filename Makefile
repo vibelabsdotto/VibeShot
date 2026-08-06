@@ -1,17 +1,17 @@
 SHELL := /bin/bash
 
-PROJECT_FILE := PrettyShot.xcodeproj
+PROJECT_FILE := VibeShot.xcodeproj
 PROJECT_SPEC := project.yml
 DERIVED_DATA_PATH := .derivedData
 CONFIGURATION := Debug
 
-IOS_SCHEME := PrettyShotApp
-IOS_APP_NAME := PrettyShot
-IOS_BUNDLE_ID := com.prettyshot.app
+IOS_SCHEME := VibeShotApp
+IOS_APP_NAME := VibeShot
+IOS_BUNDLE_ID := com.vibeshot.app
 
-MAC_SCHEME := PrettyShotMac
-MAC_APP_NAME := PrettyShot
-MAC_BUNDLE_ID := com.prettyshot.mac
+MAC_SCHEME := VibeShotMac
+MAC_APP_NAME := VibeShot
+MAC_BUNDLE_ID := com.vibeshot.mac
 MAC_INSTALL_PATH := /Applications/$(MAC_APP_NAME).app
 
 DEVICE_ID ?=
@@ -19,9 +19,9 @@ DEVELOPMENT_TEAM ?= ZY92V7S3F6
 
 SPARKLE_BIN := .build/artifacts/sparkle/Sparkle/bin
 RELEASE_DIR := build/releases
-GITHUB_REPO := MaxMa04/PrettyShot
+GITHUB_REPO := vibelabsdotto/VibeShot
 WEBSITE_APPCAST_PATH := /Users/maxmannstein/Coding/PersonalWebsite/public/apps/prettyshot
-EXPORT_OPTIONS_MAC := build/ExportOptionsMac.plist
+EXPORT_OPTIONS_MAC := ExportOptionsMac.plist
 
 APPLE_KEY_ID ?= $(shell python3 -c "import json; print(json.load(open('$(HOME)/.max_dev_config.json'))['apple_key_id'])" 2>/dev/null)
 APPLE_ISSUER_ID ?= $(shell python3 -c "import json; print(json.load(open('$(HOME)/.max_dev_config.json'))['apple_issuer_id'])" 2>/dev/null)
@@ -110,44 +110,45 @@ release-mac: gen
 		-scheme "$(MAC_SCHEME)" \
 		-configuration Release \
 		-destination "platform=macOS" \
-		-archivePath build/PrettyShotMac.xcarchive \
+		-archivePath build/VibeShotMac.xcarchive \
 		DEVELOPMENT_TEAM="$(DEVELOPMENT_TEAM)"
 	xcodebuild -exportArchive \
-		-archivePath build/PrettyShotMac.xcarchive \
+		-archivePath build/VibeShotMac.xcarchive \
 		-exportPath build/export-mac \
 		-exportOptionsPlist "$(EXPORT_OPTIONS_MAC)"
 	@set -e; \
 	VERSION=$$(defaults read "$$(pwd)/build/export-mac/$(MAC_APP_NAME).app/Contents/Info" CFBundleShortVersionString); \
 	rm -rf build/dmg-staging && mkdir -p build/dmg-staging; \
-	cp -R "build/export-mac/$(MAC_APP_NAME).app" build/dmg-staging/PrettyShot.app; \
+	cp -R "build/export-mac/$(MAC_APP_NAME).app" build/dmg-staging/VibeShot.app; \
 	ln -s /Applications build/dmg-staging/Applications; \
-	hdiutil create -volname "PrettyShot" -srcfolder build/dmg-staging -ov -format UDZO "$(RELEASE_DIR)/PrettyShot.dmg"; \
-	echo "Created $(RELEASE_DIR)/PrettyShot.dmg (v$$VERSION)"; \
+	hdiutil create -volname "VibeShot" -srcfolder build/dmg-staging -ov -format UDZO "$(RELEASE_DIR)/VibeShot.dmg"; \
+	echo "Created $(RELEASE_DIR)/VibeShot.dmg (v$$VERSION)"; \
 	echo ""; \
 	echo "Notarizing..."; \
-	xcrun notarytool submit "$(RELEASE_DIR)/PrettyShot.dmg" \
+	xcrun notarytool submit "$(RELEASE_DIR)/VibeShot.dmg" \
 		--key "$(APPLE_KEY_PATH)" \
 		--key-id "$(APPLE_KEY_ID)" \
 		--issuer "$(APPLE_ISSUER_ID)" \
 		--wait; \
-	xcrun stapler staple "$(RELEASE_DIR)/PrettyShot.dmg"; \
+	xcrun stapler staple "$(RELEASE_DIR)/VibeShot.dmg"; \
 	echo "Notarization complete."
 
 publish-mac:
 	@set -e; \
-	DMG="$(RELEASE_DIR)/PrettyShot.dmg"; \
+	DMG="$(RELEASE_DIR)/VibeShot.dmg"; \
 	if [[ ! -f "$$DMG" ]]; then \
 		echo "error: no DMG found at $$DMG. Run 'make release-mac' first."; \
 		exit 1; \
 	fi; \
 	VERSION=$$(defaults read "$$(pwd)/build/export-mac/$(MAC_APP_NAME).app/Contents/Info" CFBundleShortVersionString); \
+	BUILD=$$(defaults read "$$(pwd)/build/export-mac/$(MAC_APP_NAME).app/Contents/Info" CFBundleVersion); \
 	TAG="v$$VERSION"; \
-	echo "Publishing PrettyShot $$VERSION..."; \
+	echo "Publishing $(MAC_APP_NAME) $$VERSION ($$BUILD)..."; \
 	echo ""; \
 	SIGNATURE=$$($(SPARKLE_BIN)/sign_update "$$DMG" 2>&1); \
 	ED_SIGNATURE=$$(echo "$$SIGNATURE" | grep 'sparkle:edSignature=' | sed 's/.*sparkle:edSignature="\([^"]*\)".*/\1/'); \
 	FILE_LENGTH=$$(echo "$$SIGNATURE" | grep 'length=' | sed 's/.*length="\([^"]*\)".*/\1/'); \
-	DOWNLOAD_URL="https://github.com/$(GITHUB_REPO)/releases/download/$$TAG/PrettyShot.dmg"; \
+	DOWNLOAD_URL="https://github.com/$(GITHUB_REPO)/releases/download/$$TAG/VibeShot.dmg"; \
 	PUB_DATE=$$(date -R); \
 	echo "  Version: $$VERSION"; \
 	echo "  Tag: $$TAG"; \
@@ -155,19 +156,19 @@ publish-mac:
 	echo ""; \
 	APPCAST_FILE="$(WEBSITE_APPCAST_PATH)/appcast.xml"; \
 	mkdir -p "$(WEBSITE_APPCAST_PATH)"; \
-	printf '<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">\n  <channel>\n    <title>PrettyShot Updates</title>\n    <link>https://maxmannstein.com/apps/prettyshot/</link>\n    <description>Latest updates for PrettyShot</description>\n    <language>en</language>\n' > "$$APPCAST_FILE.tmp"; \
+	printf '<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">\n  <channel>\n    <title>VibeShot Updates</title>\n    <link>https://maxmannstein.com/apps/prettyshot/</link>\n    <description>Latest updates for VibeShot</description>\n    <language>en</language>\n' > "$$APPCAST_FILE.tmp"; \
 	if [[ -f "$$APPCAST_FILE" ]]; then \
-		grep -o '<item>.*</item>' "$$APPCAST_FILE" 2>/dev/null | grep -v "sparkle:version=\"$$VERSION\"" >> "$$APPCAST_FILE.tmp" || true; \
+		grep -o '<item>.*</item>' "$$APPCAST_FILE" 2>/dev/null | grep -v "sparkle:version=\"$$BUILD\"" >> "$$APPCAST_FILE.tmp" || true; \
 	fi; \
-	printf '    <item>\n      <title>Version %s</title>\n      <pubDate>%s</pubDate>\n      <sparkle:version>%s</sparkle:version>\n      <sparkle:shortVersionString>%s</sparkle:shortVersionString>\n      <enclosure url="%s" sparkle:edSignature="%s" length="%s" type="application/octet-stream" />\n    </item>\n' \
-		"$$VERSION" "$$PUB_DATE" "$$VERSION" "$$VERSION" "$$DOWNLOAD_URL" "$$ED_SIGNATURE" "$$FILE_LENGTH" >> "$$APPCAST_FILE.tmp"; \
+	printf '    <item>\n      <title>Version %s (%s)</title>\n      <pubDate>%s</pubDate>\n      <sparkle:version>%s</sparkle:version>\n      <sparkle:shortVersionString>%s</sparkle:shortVersionString>\n      <enclosure url="%s" sparkle:edSignature="%s" length="%s" type="application/octet-stream" />\n    </item>\n' \
+		"$$VERSION" "$$BUILD" "$$PUB_DATE" "$$BUILD" "$$VERSION" "$$DOWNLOAD_URL" "$$ED_SIGNATURE" "$$FILE_LENGTH" >> "$$APPCAST_FILE.tmp"; \
 	printf '  </channel>\n</rss>\n' >> "$$APPCAST_FILE.tmp"; \
 	mv "$$APPCAST_FILE.tmp" "$$APPCAST_FILE"; \
 	echo "Appcast updated at $$APPCAST_FILE"; \
 	echo ""; \
 	gh release create "$$TAG" "$$DMG" \
 		--repo "$(GITHUB_REPO)" \
-		--title "PrettyShot $$VERSION" \
+		--title "VibeShot $$VERSION" \
 		--generate-notes; \
 	echo ""; \
 	echo "Done! GitHub Release $$TAG created."; \

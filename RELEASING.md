@@ -1,4 +1,4 @@
-# Releasing PrettyShot for macOS
+# Releasing VibeShot for macOS
 
 ## Prerequisites
 
@@ -12,7 +12,7 @@
 
 ### 1. Bump the version
 
-In `PrettyShotMac/Info.plist`, update:
+In `VibeShotMac/Info.plist`, update:
 
 - `CFBundleShortVersionString` — display version (e.g. `1.1`)
 - `CFBundleVersion` — build number (e.g. `2`)
@@ -27,7 +27,7 @@ This will:
 1. Generate the Xcode project from `project.yml`
 2. Archive the macOS app with Release config + Developer ID signing
 3. Export the archive as a signed `.app`
-4. Package into `build/releases/PrettyShot.dmg`
+4. Package into `build/releases/VibeShot.dmg`
 5. Submit to Apple for **notarization** (waits for approval)
 6. **Staple** the notarization ticket to the DMG
 
@@ -47,7 +47,7 @@ This will:
 ```bash
 cd /path/to/PersonalWebsite
 git add public/apps/prettyshot/appcast.xml
-git commit -m "chore: update PrettyShot appcast for vX.X"
+git commit -m "chore: update VibeShot appcast for vX.X"
 git push
 ```
 
@@ -55,27 +55,27 @@ Vercel auto-deploys on push. Once live, existing users receive the update via Sp
 
 ## How auto-updates work
 
-- PrettyShot includes [Sparkle 2](https://sparkle-project.org/) for macOS auto-updates
+- VibeShot includes [Sparkle 2](https://sparkle-project.org/) for macOS auto-updates
 - On launch, Sparkle fetches `https://maxmannstein.com/apps/prettyshot/appcast.xml`
 - If the appcast contains a newer `sparkle:version` than the running app's `CFBundleVersion`, Sparkle offers the update
 - The DMG is downloaded from GitHub Releases, verified with EdDSA signature, and installed
 
 ## Direct download URL
 
-The DMG is always named `PrettyShot.dmg` (no version in filename) so this URL always points to the latest release:
+The DMG is always named `VibeShot.dmg` (no version in filename) so this URL always points to the latest release:
 
 ```
-https://github.com/MaxMa04/PrettyShot/releases/latest/download/PrettyShot.dmg
+https://github.com/vibelabsdotto/VibeShot/releases/latest/download/VibeShot.dmg
 ```
 
 ## Quick reference
 
 | What | Where |
 |------|-------|
-| Version config | `PrettyShotMac/Info.plist` |
-| Sparkle config | `PrettyShotMac/Info.plist` (SUFeedURL, SUPublicEDKey) |
+| Version config | `VibeShotMac/Info.plist` |
+| Sparkle config | `VibeShotMac/Info.plist` (SUFeedURL, SUPublicEDKey) |
 | Appcast | `PersonalWebsite/public/apps/prettyshot/appcast.xml` |
-| DMG output | `build/releases/PrettyShot.dmg` |
-| GitHub Releases | `github.com/MaxMa04/PrettyShot/releases` |
+| DMG output | `build/releases/VibeShot.dmg` |
+| GitHub Releases | `github.com/vibelabsdotto/VibeShot/releases` |
 | Apple API creds | `~/.max_dev_config.json` |
 | EdDSA keys | macOS Keychain (managed by Sparkle's `generate_keys`) |

@@ -1,4 +1,4 @@
-name: PrettyShot
+name: VibeShot
 
 options:
   createIntermediateGroups: true
@@ -7,7 +7,7 @@ options:
     macOS: "14.0"
 
 packages:
-  PrettyShotPackage:
+  VibeShotPackage:
     path: .
   KeyboardShortcuts:
     url: https://github.com/sindresorhus/KeyboardShortcuts
@@ -20,7 +20,7 @@ packages:
     from: 2.9.0
 
 targets:
-  PrettyShotApp:
+  VibeShotApp:
     type: application
     platform: iOS
     deploymentTarget: "17.0"
@@ -29,29 +29,29 @@ targets:
         com.apple.ApplicationGroups.iOS:
           enabled: 1
     sources:
-      - path: PrettyShotApp/Sources
-      - path: PrettyShotApp/Resources
+      - path: VibeShotApp/Sources
+      - path: VibeShotApp/Resources
     settings:
       base:
         DEVELOPMENT_TEAM: ZY92V7S3F6
-        PRODUCT_BUNDLE_IDENTIFIER: com.prettyshot.app
-        PRODUCT_NAME: PrettyShot
+        PRODUCT_BUNDLE_IDENTIFIER: com.vibeshot.app
+        PRODUCT_NAME: VibeShot
         CODE_SIGN_STYLE: Automatic
-        CODE_SIGN_ENTITLEMENTS: PrettyShotApp/PrettyShotApp.entitlements
-        INFOPLIST_FILE: PrettyShotApp/Info.plist
+        CODE_SIGN_ENTITLEMENTS: VibeShotApp/VibeShotApp.entitlements
+        INFOPLIST_FILE: VibeShotApp/Info.plist
         SWIFT_VERSION: 5.9
         TARGETED_DEVICE_FAMILY: "1,2"
     dependencies:
-      - package: PrettyShotPackage
-        product: PrettyShotCore
-      - package: PrettyShotPackage
-        product: PrettyShotUI
+      - package: VibeShotPackage
+        product: VibeShotCore
+      - package: VibeShotPackage
+        product: VibeShotUI
       - package: FeaturamaSdk
         product: FeaturamaSdk
-      - target: PrettyShotShareExtension
+      - target: VibeShotShareExtension
         embed: true
 
-  PrettyShotShareExtension:
+  VibeShotShareExtension:
     type: app-extension
     platform: iOS
     deploymentTarget: "17.0"
@@ -60,45 +60,45 @@ targets:
         com.apple.ApplicationGroups.iOS:
           enabled: 1
     sources:
-      - path: PrettyShotApp/ShareExtension
+      - path: VibeShotApp/ShareExtension
         excludes:
           - Info.plist
           - ShareExtension.entitlements
     settings:
       base:
         DEVELOPMENT_TEAM: ZY92V7S3F6
-        PRODUCT_BUNDLE_IDENTIFIER: com.prettyshot.app.shareextension
-        PRODUCT_NAME: PrettyShotShareExtension
+        PRODUCT_BUNDLE_IDENTIFIER: com.vibeshot.app.shareextension
+        PRODUCT_NAME: VibeShotShareExtension
         CODE_SIGN_STYLE: Automatic
-        CODE_SIGN_ENTITLEMENTS: PrettyShotApp/ShareExtension/ShareExtension.entitlements
-        INFOPLIST_FILE: PrettyShotApp/ShareExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: VibeShotApp/ShareExtension/ShareExtension.entitlements
+        INFOPLIST_FILE: VibeShotApp/ShareExtension/Info.plist
         SWIFT_VERSION: 5.9
     dependencies:
-      - package: PrettyShotPackage
-        product: PrettyShotCore
+      - package: VibeShotPackage
+        product: VibeShotCore
 
-  PrettyShotMac:
+  VibeShotMac:
     type: application
     platform: macOS
     deploymentTarget: "14.0"
     sources:
-      - path: PrettyShotMac/Sources
-      - path: PrettyShotMac/Resources
+      - path: VibeShotMac/Sources
+      - path: VibeShotMac/Resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.prettyshot.mac
-        PRODUCT_NAME: PrettyShot
+        PRODUCT_BUNDLE_IDENTIFIER: com.vibeshot.mac
+        PRODUCT_NAME: VibeShot
         CODE_SIGN_STYLE: Automatic
-        CODE_SIGN_ENTITLEMENTS: PrettyShotMac/PrettyShotMac.entitlements
-        INFOPLIST_FILE: PrettyShotMac/Info.plist
+        CODE_SIGN_ENTITLEMENTS: VibeShotMac/VibeShotMac.entitlements
+        INFOPLIST_FILE: VibeShotMac/Info.plist
         SWIFT_VERSION: 5.9
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_HARDENED_RUNTIME: YES
     dependencies:
-      - package: PrettyShotPackage
-        product: PrettyShotCore
-      - package: PrettyShotPackage
-        product: PrettyShotUI
+      - package: VibeShotPackage
+        product: VibeShotCore
+      - package: VibeShotPackage
+        product: VibeShotUI
       - package: KeyboardShortcuts
         product: KeyboardShortcuts
       - package: FeaturamaSdk

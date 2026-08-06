@@ -1,0 +1,738 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0F21BAD1D34B727DD3B7AAE4 /* VibeShotUI in Frameworks */ = {isa = PBXBuildFile; productRef = 45701063EC4B72A8D7B4CF72 /* VibeShotUI */; };
+		12C64CDBD0147204D38A9E5C /* ScreenshotCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A644A74F7B86FCEFF9F5DB40 /* ScreenshotCaptureService.swift */; };
+		2779A65E371076884225C8DF /* VibeShotCore in Frameworks */ = {isa = PBXBuildFile; productRef = F57279855948DEF1DEAD07BC /* VibeShotCore */; };
+		473B30640538A70561F1C436 /* FeaturamaSdk in Frameworks */ = {isa = PBXBuildFile; productRef = 9E4E67A2A78B8F975905E1AD /* FeaturamaSdk */; };
+		664D9881987BD22DEE954205 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2959B95D2F71D4F4F0397842 /* Assets.xcassets */; };
+		68C7C8C605240488949BADD1 /* VibeShotShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 85FABC8EB2A2E694161550C3 /* VibeShotShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6BABBC1F0358B6E3EFCAD1C8 /* VibeShotCore in Frameworks */ = {isa = PBXBuildFile; productRef = 208E8C104AD2E68E7D8424BA /* VibeShotCore */; };
+		778DC1CFF51BD37CEEFBAF11 /* VibeShotApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BE58929AE8713A5862A9F21 /* VibeShotApp.swift */; };
+		8D4791A726E034EA82FBD8D0 /* VibeShotUI in Frameworks */ = {isa = PBXBuildFile; productRef = 52AC759B3914CEA2FB237DB4 /* VibeShotUI */; };
+		8F7B23ED036A30B64658BC8A /* FeaturamaSdk in Frameworks */ = {isa = PBXBuildFile; productRef = 834DE31411AE7C12D8F21880 /* FeaturamaSdk */; };
+		9C6ECA23D74A28AB6854F275 /* VibeShotCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9D4F47AB3C8953D110CBCFEF /* VibeShotCore */; };
+		A9ED80F7CBCD0C595049EE61 /* VibeShotMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AD0C5F221D53ED88DCA0339 /* VibeShotMacApp.swift */; };
+		B7E4313680D7E37BCB89D5C5 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 704C6FFFE353EA31E77C893F /* ShareViewController.swift */; };
+		C4D9FBD1FF6660DF284CE42D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3921E45F5ED2648BB0E07951 /* Assets.xcassets */; };
+		DFA7F4475FFB62CC933EA0AF /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 39CD541B40BCF465045F816C /* Sparkle */; };
+		F1E57B3044DEF7E2B8B676B3 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 3DAE0807CFFAE510D671D1CF /* KeyboardShortcuts */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		2E95E19480399A40B2193273 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6784CFDD88ADA2C59BFD3CDA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8263334850C196527FCA29E9;
+			remoteInfo = VibeShotShareExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		8AE0191604127573A022CF11 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				68C7C8C605240488949BADD1 /* VibeShotShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		2959B95D2F71D4F4F0397842 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		3921E45F5ED2648BB0E07951 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4AD0C5F221D53ED88DCA0339 /* VibeShotMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VibeShotMacApp.swift; sourceTree = "<group>"; };
+		4BE58929AE8713A5862A9F21 /* VibeShotApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VibeShotApp.swift; sourceTree = "<group>"; };
+		704C6FFFE353EA31E77C893F /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		85FABC8EB2A2E694161550C3 /* VibeShotShareExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = VibeShotShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		9DBFC1B265F8F9F73D6B3637 /* VibeShotMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VibeShotMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A644A74F7B86FCEFF9F5DB40 /* ScreenshotCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotCaptureService.swift; sourceTree = "<group>"; };
+		AFC2469F63D74011C387E291 /* VibeShot */ = {isa = PBXFileReference; lastKnownFileType = folder; name = VibeShot; path = .; sourceTree = SOURCE_ROOT; };
+		C5FF49015D013D87785F7890 /* VibeShotApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VibeShotApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		63191FAF4B0153DD13890DEB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6BABBC1F0358B6E3EFCAD1C8 /* VibeShotCore in Frameworks */,
+				8D4791A726E034EA82FBD8D0 /* VibeShotUI in Frameworks */,
+				473B30640538A70561F1C436 /* FeaturamaSdk in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		994BA1F6444F5D0EA238DB5A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2779A65E371076884225C8DF /* VibeShotCore in Frameworks */,
+				0F21BAD1D34B727DD3B7AAE4 /* VibeShotUI in Frameworks */,
+				F1E57B3044DEF7E2B8B676B3 /* KeyboardShortcuts in Frameworks */,
+				8F7B23ED036A30B64658BC8A /* FeaturamaSdk in Frameworks */,
+				DFA7F4475FFB62CC933EA0AF /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D5C66D5B804405F087E5FC5F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9C6ECA23D74A28AB6854F275 /* VibeShotCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0518B0ECBEE4785777DF6B65 = {
+			isa = PBXGroup;
+			children = (
+				9F3FF605C8ABC4191528D2C0 /* Packages */,
+				91ECF576B2FF98001C71F984 /* VibeShotApp */,
+				4AD5D6F2897ABC4EFDB8E8DE /* VibeShotMac */,
+				7340BD63B08082BA683D0BEA /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		16DAA6B7054E47878D814950 /* ShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				704C6FFFE353EA31E77C893F /* ShareViewController.swift */,
+			);
+			path = ShareExtension;
+			sourceTree = "<group>";
+		};
+		2EC387DBC397F4FBCCEFF97F /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				3921E45F5ED2648BB0E07951 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		4AD5D6F2897ABC4EFDB8E8DE /* VibeShotMac */ = {
+			isa = PBXGroup;
+			children = (
+				67517711DAFB4332A2E0E74D /* Resources */,
+				6BB3791E84D42142AFF821B0 /* Sources */,
+			);
+			path = VibeShotMac;
+			sourceTree = "<group>";
+		};
+		67517711DAFB4332A2E0E74D /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				2959B95D2F71D4F4F0397842 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		6BB3791E84D42142AFF821B0 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				A644A74F7B86FCEFF9F5DB40 /* ScreenshotCaptureService.swift */,
+				4AD0C5F221D53ED88DCA0339 /* VibeShotMacApp.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		7340BD63B08082BA683D0BEA /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C5FF49015D013D87785F7890 /* VibeShotApp.app */,
+				9DBFC1B265F8F9F73D6B3637 /* VibeShotMac.app */,
+				85FABC8EB2A2E694161550C3 /* VibeShotShareExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		91ECF576B2FF98001C71F984 /* VibeShotApp */ = {
+			isa = PBXGroup;
+			children = (
+				2EC387DBC397F4FBCCEFF97F /* Resources */,
+				16DAA6B7054E47878D814950 /* ShareExtension */,
+				9920AF8C34213CC44BAF4145 /* Sources */,
+			);
+			path = VibeShotApp;
+			sourceTree = "<group>";
+		};
+		9920AF8C34213CC44BAF4145 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				4BE58929AE8713A5862A9F21 /* VibeShotApp.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		9F3FF605C8ABC4191528D2C0 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				AFC2469F63D74011C387E291 /* VibeShot */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		8263334850C196527FCA29E9 /* VibeShotShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9ED5487AF6B26A99FE21B585 /* Build configuration list for PBXNativeTarget "VibeShotShareExtension" */;
+			buildPhases = (
+				40B99FE323D18DFAC43BFC41 /* Sources */,
+				D5C66D5B804405F087E5FC5F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VibeShotShareExtension;
+			packageProductDependencies = (
+				9D4F47AB3C8953D110CBCFEF /* VibeShotCore */,
+			);
+			productName = VibeShotShareExtension;
+			productReference = 85FABC8EB2A2E694161550C3 /* VibeShotShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		B21DD57947ECD00A86F27B6A /* VibeShotApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8D70095496DAF5CED4391DF4 /* Build configuration list for PBXNativeTarget "VibeShotApp" */;
+			buildPhases = (
+				FAA061F903DFE4BC905451AC /* Sources */,
+				D3AB3B82EEB7980873BBB057 /* Resources */,
+				63191FAF4B0153DD13890DEB /* Frameworks */,
+				8AE0191604127573A022CF11 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B67D2813D89B090D60987A59 /* PBXTargetDependency */,
+			);
+			name = VibeShotApp;
+			packageProductDependencies = (
+				208E8C104AD2E68E7D8424BA /* VibeShotCore */,
+				52AC759B3914CEA2FB237DB4 /* VibeShotUI */,
+				9E4E67A2A78B8F975905E1AD /* FeaturamaSdk */,
+			);
+			productName = VibeShotApp;
+			productReference = C5FF49015D013D87785F7890 /* VibeShotApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C1DE99A66370D9401506BC05 /* VibeShotMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 909A7F0D43F5AFE62DE642A7 /* Build configuration list for PBXNativeTarget "VibeShotMac" */;
+			buildPhases = (
+				1B2EED166EC8CA4C07CD039A /* Sources */,
+				E4FAB8456BD01C70881DC123 /* Resources */,
+				994BA1F6444F5D0EA238DB5A /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VibeShotMac;
+			packageProductDependencies = (
+				F57279855948DEF1DEAD07BC /* VibeShotCore */,
+				45701063EC4B72A8D7B4CF72 /* VibeShotUI */,
+				3DAE0807CFFAE510D671D1CF /* KeyboardShortcuts */,
+				834DE31411AE7C12D8F21880 /* FeaturamaSdk */,
+				39CD541B40BCF465045F816C /* Sparkle */,
+			);
+			productName = VibeShotMac;
+			productReference = 9DBFC1B265F8F9F73D6B3637 /* VibeShotMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6784CFDD88ADA2C59BFD3CDA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					8263334850C196527FCA29E9 = {
+						DevelopmentTeam = ZY92V7S3F6;
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {
+								enabled = 1;
+							};
+						};
+					};
+					B21DD57947ECD00A86F27B6A = {
+						DevelopmentTeam = ZY92V7S3F6;
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {
+								enabled = 1;
+							};
+						};
+					};
+					C1DE99A66370D9401506BC05 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = F8FC01118956E31C17C5B975 /* Build configuration list for PBXProject "VibeShot" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 0518B0ECBEE4785777DF6B65;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E6B0F39DC236E1C139972822 /* XCRemoteSwiftPackageReference "featurama-swift" */,
+				1E0481EF70E0619F9E8516BC /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
+				2AE3295896EA451CC26A3C4E /* XCRemoteSwiftPackageReference "Sparkle" */,
+				4D7B50EB64095639D7F805D3 /* XCLocalSwiftPackageReference "." */,
+			);
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B21DD57947ECD00A86F27B6A /* VibeShotApp */,
+				C1DE99A66370D9401506BC05 /* VibeShotMac */,
+				8263334850C196527FCA29E9 /* VibeShotShareExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		D3AB3B82EEB7980873BBB057 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C4D9FBD1FF6660DF284CE42D /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E4FAB8456BD01C70881DC123 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				664D9881987BD22DEE954205 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1B2EED166EC8CA4C07CD039A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				12C64CDBD0147204D38A9E5C /* ScreenshotCaptureService.swift in Sources */,
+				A9ED80F7CBCD0C595049EE61 /* VibeShotMacApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		40B99FE323D18DFAC43BFC41 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B7E4313680D7E37BCB89D5C5 /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAA061F903DFE4BC905451AC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				778DC1CFF51BD37CEEFBAF11 /* VibeShotApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B67D2813D89B090D60987A59 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8263334850C196527FCA29E9 /* VibeShotShareExtension */;
+			targetProxy = 2E95E19480399A40B2193273 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		30A61426C6DFC8FC165A4E62 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = VibeShotApp/VibeShotApp.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = ZY92V7S3F6;
+				INFOPLIST_FILE = VibeShotApp/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.vibeshot.app;
+				PRODUCT_NAME = VibeShot;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		36290CFB1B698697DD19F590 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		4CB1646F8C29E07ED98D7F09 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = VibeShotMac/VibeShotMac.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = VibeShotMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vibeshot.mac;
+				PRODUCT_NAME = VibeShot;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		7B34F7FCE0713ED4645F2F9E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = VibeShotApp/ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = ZY92V7S3F6;
+				INFOPLIST_FILE = VibeShotApp/ShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.vibeshot.app.shareextension;
+				PRODUCT_NAME = VibeShotShareExtension;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		8D03A9EF1AF6E9591218DAE2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = VibeShotApp/VibeShotApp.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = ZY92V7S3F6;
+				INFOPLIST_FILE = VibeShotApp/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.vibeshot.app;
+				PRODUCT_NAME = VibeShot;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		9614B848A972C0BC14A4F526 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = VibeShotMac/VibeShotMac.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = VibeShotMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vibeshot.mac;
+				PRODUCT_NAME = VibeShot;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		9DEEAF08C04D5B1051A9E4DD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = VibeShotApp/ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = ZY92V7S3F6;
+				INFOPLIST_FILE = VibeShotApp/ShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.vibeshot.app.shareextension;
+				PRODUCT_NAME = VibeShotShareExtension;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FA9E6346B24324B1B2B30B46 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		8D70095496DAF5CED4391DF4 /* Build configuration list for PBXNativeTarget "VibeShotApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				30A61426C6DFC8FC165A4E62 /* Debug */,
+				8D03A9EF1AF6E9591218DAE2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		909A7F0D43F5AFE62DE642A7 /* Build configuration list for PBXNativeTarget "VibeShotMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4CB1646F8C29E07ED98D7F09 /* Debug */,
+				9614B848A972C0BC14A4F526 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9ED5487AF6B26A99FE21B585 /* Build configuration list for PBXNativeTarget "VibeShotShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9DEEAF08C04D5B1051A9E4DD /* Debug */,
+				7B34F7FCE0713ED4645F2F9E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F8FC01118956E31C17C5B975 /* Build configuration list for PBXProject "VibeShot" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FA9E6346B24324B1B2B30B46 /* Debug */,
+				36290CFB1B698697DD19F590 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		4D7B50EB64095639D7F805D3 /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		1E0481EF70E0619F9E8516BC /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sindresorhus/KeyboardShortcuts";
+			requirement = {
+				kind = exactVersion;
+				version = 1.16.1;
+			};
+		};
+		2AE3295896EA451CC26A3C4E /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.9.0;
+			};
+		};
+		E6B0F39DC236E1C139972822 /* XCRemoteSwiftPackageReference "featurama-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/featurama-app/featurama-swift.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.3.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		208E8C104AD2E68E7D8424BA /* VibeShotCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VibeShotCore;
+		};
+		39CD541B40BCF465045F816C /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2AE3295896EA451CC26A3C4E /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+		3DAE0807CFFAE510D671D1CF /* KeyboardShortcuts */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1E0481EF70E0619F9E8516BC /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
+			productName = KeyboardShortcuts;
+		};
+		45701063EC4B72A8D7B4CF72 /* VibeShotUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VibeShotUI;
+		};
+		52AC759B3914CEA2FB237DB4 /* VibeShotUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VibeShotUI;
+		};
+		834DE31411AE7C12D8F21880 /* FeaturamaSdk */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E6B0F39DC236E1C139972822 /* XCRemoteSwiftPackageReference "featurama-swift" */;
+			productName = FeaturamaSdk;
+		};
+		9D4F47AB3C8953D110CBCFEF /* VibeShotCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VibeShotCore;
+		};
+		9E4E67A2A78B8F975905E1AD /* FeaturamaSdk */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E6B0F39DC236E1C139972822 /* XCRemoteSwiftPackageReference "featurama-swift" */;
+			productName = FeaturamaSdk;
+		};
+		F57279855948DEF1DEAD07BC /* VibeShotCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VibeShotCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 6784CFDD88ADA2C59BFD3CDA /* Project object */;
+}

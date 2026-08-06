@@ -3,13 +3,13 @@
 This file defines mandatory working rules for human and AI agents in this repository.
 
 ## 1) Repository Scope And Architecture
-- Primary product scope is `/Users/maxmannstein/Coding/PrettyShot/PrettyShot`.
+- Primary product scope is `/Users/maxmannstein/Coding/VibeShot/VibeShot`.
 - Secondary folders (`SUSketch`, `iossimplepaintapp`) are out of scope unless explicitly requested.
 - Architecture boundaries:
-1. `PrettyShotCore`: business logic, models, services, pure utilities, testable coordinate math.
-2. `PrettyShotUI`: shared SwiftUI components and cross-platform editor surface.
-3. `PrettyShotApp`: iOS app + share extension integration.
-4. `PrettyShotMac`: macOS app shell, hotkeys, macOS-specific commands/settings.
+1. `VibeShotCore`: business logic, models, services, pure utilities, testable coordinate math.
+2. `VibeShotUI`: shared SwiftUI components and cross-platform editor surface.
+3. `VibeShotApp`: iOS app + share extension integration.
+4. `VibeShotMac`: macOS app shell, hotkeys, macOS-specific commands/settings.
 
 ## Tech Stack
 - Language: Swift 5.9.
@@ -18,7 +18,7 @@ This file defines mandatory working rules for human and AI agents in this reposi
 - Platforms: iOS and macOS (shared core modules).
 
 ## 2) Required Build/Test/Run Commands
-- Run all commands from `/Users/maxmannstein/Coding/PrettyShot/PrettyShot`.
+- Run all commands from `/Users/maxmannstein/Coding/VibeShot/VibeShot`.
 - Mandatory command surface:
 1. `make bootstrap`
 2. `make gen`
@@ -53,17 +53,17 @@ This file defines mandatory working rules for human and AI agents in this reposi
 1. reproducible scenario
 2. code-level fix
 3. regression test when technically possible
-- Coordinate/mapping bugs must be covered by pure unit tests in `PrettyShotCore`.
+- Coordinate/mapping bugs must be covered by pure unit tests in `VibeShotCore`.
 - If an end-to-end test is not feasible, add deterministic unit coverage around the transformed logic.
 
 ## 6) Ownership By Folder
-- `PrettyShotCore/Sources/PrettyShotCore/Models`: data contracts and semantic defaults.
-- `PrettyShotCore/Sources/PrettyShotCore/Services`: rendering/OCR/export/frame behavior.
-- `PrettyShotCore/Sources/PrettyShotCore/Utilities`: reusable pure helpers (including coordinate mapping and URL parsing).
-- `PrettyShotUI/Sources/PrettyShotUI/Components`: visual controls; avoid embedding business logic.
-- `PrettyShotUI/Sources/PrettyShotUI/Screens`: orchestration of components and user flows.
-- `PrettyShotApp/*`: iOS app lifecycle, deep-link/share integration.
-- `PrettyShotMac/*`: macOS lifecycle and desktop-specific interactions.
+- `VibeShotCore/Sources/VibeShotCore/Models`: data contracts and semantic defaults.
+- `VibeShotCore/Sources/VibeShotCore/Services`: rendering/OCR/export/frame behavior.
+- `VibeShotCore/Sources/VibeShotCore/Utilities`: reusable pure helpers (including coordinate mapping and URL parsing).
+- `VibeShotUI/Sources/VibeShotUI/Components`: visual controls; avoid embedding business logic.
+- `VibeShotUI/Sources/VibeShotUI/Screens`: orchestration of components and user flows.
+- `VibeShotApp/*`: iOS app lifecycle, deep-link/share integration.
+- `VibeShotMac/*`: macOS lifecycle and desktop-specific interactions.
 
 ## 7) Do / Don’t Checklist For Agents
 - Do:

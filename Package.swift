@@ -3,18 +3,18 @@
 import PackageDescription
 
 let package = Package(
-    name: "PrettyShot",
+    name: "VibeShot",
     platforms: [
         .iOS(.v17),
         .macOS(.v14)
     ],
     products: [
         // Libraries
-        .library(name: "PrettyShotCore", targets: ["PrettyShotCore"]),
-        .library(name: "PrettyShotUI", targets: ["PrettyShotUI"]),
+        .library(name: "VibeShotCore", targets: ["VibeShotCore"]),
+        .library(name: "VibeShotUI", targets: ["VibeShotUI"]),
 
         // Executables
-        .executable(name: "PrettyShotMac", targets: ["PrettyShotMac"]),
+        .executable(name: "VibeShotMac", targets: ["VibeShotMac"]),
     ],
     dependencies: [
         .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "1.16.1"),
@@ -24,9 +24,9 @@ let package = Package(
     targets: [
         // Core Business Logic
         .target(
-            name: "PrettyShotCore",
+            name: "VibeShotCore",
             dependencies: [],
-            path: "PrettyShotCore/Sources/PrettyShotCore",
+            path: "VibeShotCore/Sources/VibeShotCore",
             resources: [
                 .process("Resources")
             ],
@@ -37,9 +37,9 @@ let package = Package(
 
         // Shared UI Components
         .target(
-            name: "PrettyShotUI",
-            dependencies: ["PrettyShotCore"],
-            path: "PrettyShotUI/Sources/PrettyShotUI",
+            name: "VibeShotUI",
+            dependencies: ["VibeShotCore"],
+            path: "VibeShotUI/Sources/VibeShotUI",
             swiftSettings: [
                 .enableExperimentalFeature("StrictConcurrency")
             ]
@@ -47,18 +47,25 @@ let package = Package(
 
         // macOS App
         .executableTarget(
-            name: "PrettyShotMac",
+            name: "VibeShotMac",
             dependencies: [
-                "PrettyShotCore",
-                "PrettyShotUI",
+                "VibeShotCore",
+                "VibeShotUI",
                 .product(name: "KeyboardShortcuts", package: "KeyboardShortcuts"),
                 .product(name: "FeaturamaSdk", package: "featurama-swift"),
                 .product(name: "Sparkle", package: "Sparkle")
             ],
-            path: "PrettyShotMac/Sources",
+            path: "VibeShotMac/Sources",
             swiftSettings: [
                 .enableExperimentalFeature("StrictConcurrency")
             ]
+        ),
+
+        // Tests
+        .testTarget(
+            name: "VibeShotCoreTests",
+            dependencies: ["VibeShotCore"],
+            path: "VibeShotCore/Tests/VibeShotCoreTests"
         ),
 
     ]

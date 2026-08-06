@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-PrettyShot is a screenshot-beautification app for macOS and iOS. It transforms screenshots into professional graphics with stylish backgrounds, device frames, and annotation tools.
+VibeShot is a screenshot-beautification app for macOS and iOS. It transforms screenshots into professional graphics with stylish backgrounds, device frames, and annotation tools.
 
 **Tech Stack**: Swift 5.9+, SwiftUI, Vision Framework, Core Graphics, Core Image
 **Platforms**: iOS 17+, macOS 14+
@@ -20,10 +20,10 @@ PrettyShot is a screenshot-beautification app for macOS and iOS. It transforms s
 
 ```bash
 # Build macOS app
-swift build --target PrettyShotMac
+swift build --target VibeShotMac
 
 # Run macOS app
-swift run PrettyShotMac
+swift run VibeShotMac
 
 # Run all tests
 swift test
@@ -37,12 +37,12 @@ swift test
 
 The project uses Swift Package Manager with two shared libraries:
 
-- **PrettyShotCore** - Business logic (models, services, view models)
-- **PrettyShotUI** - Shared UI components
-- **PrettyShotApp** - iOS app target
-- **PrettyShotMac** - macOS app target
+- **VibeShotCore** - Business logic (models, services, view models)
+- **VibeShotUI** - Shared UI components
+- **VibeShotApp** - iOS app target
+- **VibeShotMac** - macOS app target
 
-### Service Layer (PrettyShotCore/Services)
+### Service Layer (VibeShotCore/Services)
 
 | Service | Purpose |
 |---------|---------|

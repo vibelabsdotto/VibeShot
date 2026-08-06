@@ -1,8 +1,8 @@
 <p align="center">
-  <img src=".github/icon.png" width="128" height="128" alt="PrettyShot Icon">
+  <img src=".github/icon.png" width="128" height="128" alt="VibeShot Icon">
 </p>
 
-<h1 align="center">PrettyShot</h1>
+<h1 align="center">VibeShot</h1>
 
 <p align="center">
   Turn screenshots into beautiful, share-ready graphics in seconds.<br>
@@ -18,9 +18,9 @@
 ---
 
 <p align="center">
-  <img src=".github/screenshot-mac.png" width="65%" alt="PrettyShot on macOS">
+  <img src=".github/screenshot-mac.png" width="65%" alt="VibeShot on macOS">
   &nbsp;&nbsp;
-  <img src=".github/screenshot-ios.png" width="18%" alt="PrettyShot on iOS">
+  <img src=".github/screenshot-ios.png" width="18%" alt="VibeShot on iOS">
 </p>
 
 ---
@@ -121,11 +121,11 @@ make publish-mac
 MVVM with a shared service layer across platforms.
 
 ```
-PrettyShot/
-├── PrettyShotCore/     # Business logic, models, services
-├── PrettyShotUI/       # Shared SwiftUI components
-├── PrettyShotApp/      # iOS app + Share Extension
-└── PrettyShotMac/      # macOS app
+VibeShot/
+├── VibeShotCore/     # Business logic, models, services
+├── VibeShotUI/       # Shared SwiftUI components
+├── VibeShotApp/      # iOS app + Share Extension
+└── VibeShotMac/      # macOS app
 ```
 
 ### Services
