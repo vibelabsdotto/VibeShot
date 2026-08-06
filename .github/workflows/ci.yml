@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: make gen
+
+      - name: Run Core tests (SPM)
+        run: swift test
+
+      - name: Build macOS app
+        run: |
+          xcodebuild -project VibeShot.xcodeproj \
+            -scheme VibeShotMac \
+            -destination 'platform=macOS' \
+            -derivedDataPath .derivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Build iOS app
+        run: |
+          xcodebuild -project VibeShot.xcodeproj \
+            -scheme VibeShotApp \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath .derivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
